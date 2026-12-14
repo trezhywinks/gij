@@ -1,0 +1,693 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08080c">
+<title>T7 Apps</title>
+
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #08080c;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+:root {
+  --purple: #a855f7;
+  --pink: #ec4899;
+  --surface: #15151c;
+  --line: #ffffff12;
+}
+
+#app {
+  width: 100%;
+  max-width: 600px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 20px 17px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* BACKGROUND */
+
+.background-glow {
+  position: fixed;
+  width: 280px;
+  height: 280px;
+  background: #8b36ff;
+  filter: blur(150px);
+  opacity: .17;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* HEADER */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 2px 25px;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+}
+
+.logo span {
+  color: var(--purple);
+}
+
+.header-icon {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff08;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: #ddd;
+}
+
+/* HERO */
+
+.hero {
+  padding: 25px 21px;
+  border: 1px solid #a855f72b;
+  border-radius: 23px;
+  background:
+    radial-gradient(circle at 90% 10%, #a855f72d, transparent 45%),
+    linear-gradient(135deg,#1c122b,#111118 70%);
+  position: relative;
+  overflow: hidden;
+  animation: appear .7s ease;
+}
+
+.hero::after {
+  content: "✦";
+  position: absolute;
+  right: 25px;
+  top: 20px;
+  font-size: 75px;
+  color: #ffffff0b;
+}
+
+.hero-label {
+  color: #c084fc;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 13px;
+}
+
+.hero h1 {
+  font-size: 27px;
+  line-height: 1.2;
+  max-width: 280px;
+}
+
+.hero p {
+  color: #aaa3b5;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 10px;
+}
+
+/* SEARCH */
+
+.search {
+  margin: 23px 0;
+  background: #15151c;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  height: 51px;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  gap: 12px;
+}
+
+.search i {
+  font-size: 21px;
+  color: #a855f7;
+}
+
+.search input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 13px;
+}
+
+.search input::placeholder {
+  color: #777;
+}
+
+/* SECTION */
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 25px 2px 14px;
+}
+
+.section-title h2 {
+  font-size: 16px;
+}
+
+.section-title span {
+  color: #8e8998;
+  font-size: 10px;
+}
+
+/* GRID */
+
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.app-card {
+  background: linear-gradient(145deg,#1a1a23,#111117);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  padding: 16px;
+  min-height: 145px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: .25s;
+  animation: cardEnter .6s both;
+}
+
+.app-card:active {
+  transform: scale(.96);
+  background: #25202f;
+}
+
+.app-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 29px;
+  margin-bottom: 14px;
+}
+
+.instagram {
+  background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);
+}
+
+.google {
+  background: #fff;
+  color: #4285f4;
+}
+
+.youtube {
+  background: #ff0033;
+}
+
+.tiktok {
+  background: #080808;
+  color: #25f4ee;
+  border: 1px solid #333;
+}
+
+.app-card h3 {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.app-card p {
+  color: #85818e;
+  font-size: 10px;
+}
+
+.app-arrow {
+  position: absolute;
+  right: 13px;
+  bottom: 15px;
+  color: #777;
+  font-size: 19px;
+}
+
+/* CATEGORY COLORS */
+
+.category-instagram {
+  border-color: #d946ef30;
+}
+
+.category-google {
+  border-color: #4285f430;
+}
+
+.category-youtube {
+  border-color: #ff003330;
+}
+
+.category-tiktok {
+  border-color: #25f4ee25;
+}
+
+/* INTERNAL PAGE */
+
+#detail {
+  display: none;
+  animation: pageEnter .35s ease;
+}
+
+.back-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  border: 1px solid var(--line);
+  background: #191922;
+  padding: 12px 17px;
+  border-radius: 13px;
+  font-size: 13px;
+  margin-bottom: 25px;
+  cursor: pointer;
+}
+
+.back-button i {
+  font-size: 20px;
+}
+
+.detail-banner {
+  border-radius: 22px;
+  padding: 24px;
+  background: linear-gradient(140deg,#241536,#13131b);
+  border: 1px solid #ffffff12;
+  margin-bottom: 22px;
+}
+
+.detail-banner .app-icon {
+  width: 62px;
+  height: 62px;
+  font-size: 37px;
+}
+
+.detail-banner h1 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.detail-banner p {
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.app-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.app-link {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  gap: 13px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #15151d;
+  text-decoration: none;
+  color: white;
+  transition: .2s;
+}
+
+.app-link:active {
+  transform: scale(.97);
+  background: #25202e;
+}
+
+.link-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #ffffff0b;
+  font-size: 23px;
+  color: #c084fc;
+}
+
+.link-info {
+  flex: 1;
+}
+
+.link-info h3 {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.link-info p {
+  font-size: 10px;
+  color: #898590;
+}
+
+.link-arrow {
+  color: #777;
+  font-size: 20px;
+}
+
+/* FOOTER */
+
+.footer {
+  text-align: center;
+  color: #66616f;
+  font-size: 10px;
+  margin-top: 40px;
+  padding: 20px;
+}
+
+.footer strong {
+  color: #a855f7;
+}
+
+/* ANIMATIONS */
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateX(15px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.hidden {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-glow"></div>
+
+<div id="app">
+
+  <!-- HOME -->
+
+  <div id="home">
+
+    <header class="header">
+      <div class="logo">T7<span>.</span> APPS</div>
+      <div class="header-icon">
+        <i class='bx bx-grid-alt'></i>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-label">T7 APPLICATION CENTER</div>
+      <h1>Everything you need, in one place.</h1>
+      <p>
+        Explore your favorite applications and services
+        through a simple and modern experience.
+      </p>
+    </section>
+
+    <div class="search">
+      <i class='bx bx-search'></i>
+      <input id="searchInput" type="text"
+        placeholder="Search applications..."
+        oninput="searchApps()">
+    </div>
+
+    <div class="section-title">
+      <h2>Explore applications</h2>
+      <span>4 CATEGORIES</span>
+    </div>
+
+    <div class="apps-grid" id="appsGrid">
+
+      <div class="app-card category-instagram"
+        data-search="instagram threads meta"
+        onclick="openCategory('instagram')">
+        <div class="app-icon instagram">
+          <i class='bx bxl-instagram'></i>
+        </div>
+        <h3>Instagram</h3>
+        <p>Social & communication</p>
+        <i class='bx bx-right-arrow-alt app-arrow'></i>
+      </div>
+
+      <div class="app-card category-google"
+        data-search="google gmail maps drive translate"
+        onclick="openCategory('google')">
+        <div class="app-icon google">
+          <i class='bx bxl-google'></i>
+        </div>
+        <h3>Google</h3>
+        <p>Search & productivity</p>
+        <i class='bx bx-right-arrow-alt app-arrow'></i>
+      </div>
+
+      <div class="app-card category-youtube"
+        data-search="youtube music studio"
+        onclick="openCategory('youtube')">
+        <div class="app-icon youtube">
+          <i class='bx bxl-youtube'></i>
+        </div>
+        <h3>YouTube</h3>
+        <p>Videos & entertainment</p>
+        <i class='bx bx-right-arrow-alt app-arrow'></i>
+      </div>
+
+      <div class="app-card category-tiktok"
+        data-search="tiktok studio"
+        onclick="openCategory('tiktok')">
+        <div class="app-icon tiktok">
+          <i class='bx bxl-tiktok'></i>
+        </div>
+        <h3>TikTok</h3>
+        <p>Short videos & trends</p>
+        <i class='bx bx-right-arrow-alt app-arrow'></i>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      Powered by <strong>T7</strong> · Application Center
+    </div>
+
+  </div>
+
+  <!-- INTERNAL DETAILS -->
+
+  <div id="detail">
+
+    <button class="back-button" onclick="goBack()">
+      <i class='bx bx-left-arrow-alt'></i>
+      Back to applications
+    </button>
+
+    <div class="detail-banner">
+      <div class="app-icon" id="detailIcon"></div>
+      <h1 id="detailTitle"></h1>
+      <p id="detailDescription"></p>
+    </div>
+
+    <div class="section-title">
+      <h2>Available services</h2>
+      <span>OFFICIAL LINKS</span>
+    </div>
+
+    <div class="app-list" id="appList"></div>
+
+    <div class="footer">
+      Powered by <strong>T7</strong>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+/* APPLICATION DATA */
+
+const categories = {
+
+  instagram: {
+    title: "Instagram",
+    description: "Discover, share photos, videos and connect with people.",
+    icon: "<i class='bx bxl-instagram'></i>",
+    color: "linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)",
+    apps: [
+      ["Instagram", "Photos, stories and reels", "bxl-instagram", "https://www.instagram.com/"],
+      ["Threads", "Conversations and communities", "bx-at", "https://www.threads.net/"]
+    ]
+  },
+
+  google: {
+    title: "Google",
+    description: "Access Google's tools, services and productivity applications.",
+    icon: "<i class='bx bxl-google'></i>",
+    color: "#fff",
+    apps: [
+      ["Google Search", "Search anything on the internet", "bx-search", "https://www.google.com/"],
+      ["Gmail", "Your email inbox", "bx-envelope", "https://mail.google.com/"],
+      ["Google Maps", "Maps, navigation and locations", "bx-map", "https://maps.google.com/"],
+      ["Google Drive", "Cloud storage and files", "bx-cloud", "https://drive.google.com/"],
+      ["Google Translate", "Translate languages", "bx-world", "https://translate.google.com/"],
+      ["Google Photos", "Photos and memories", "bx-images", "https://photos.google.com/"]
+    ]
+  },
+
+  youtube: {
+    title: "YouTube",
+    description: "Watch videos, discover music and manage your channel.",
+    icon: "<i class='bx bxl-youtube'></i>",
+    color: "#ff0033",
+    apps: [
+      ["YouTube", "Videos and entertainment", "bxl-youtube", "https://www.youtube.com/"],
+      ["YouTube Music", "Music and playlists", "bx-music", "https://music.youtube.com/"],
+      ["YouTube Studio", "Manage your channel", "bx-video", "https://studio.youtube.com/"]
+    ]
+  },
+
+  tiktok: {
+    title: "TikTok",
+    description: "Explore short videos, creators and entertainment.",
+    icon: "<i class='bx bxl-tiktok'></i>",
+    color: "#25f4ee",
+    apps: [
+      ["TikTok", "Watch and create short videos", "bxl-tiktok", "https://www.tiktok.com/"],
+      ["TikTok Studio", "Manage and analyze your content", "bx-video", "https://www.tiktok.com/tiktokstudio/"]
+    ]
+  }
+
+};
+
+/* OPEN CATEGORY */
+
+function openCategory(category) {
+
+  const data = categories[category];
+
+  if (!data) return;
+
+  document.getElementById("home").style.display = "none";
+
+  const detail = document.getElementById("detail");
+  detail.style.display = "block";
+
+  document.getElementById("detailTitle").textContent = data.title;
+  document.getElementById("detailDescription").textContent = data.description;
+
+  const icon = document.getElementById("detailIcon");
+  icon.innerHTML = data.icon;
+  icon.style.background = data.color;
+
+  const list = document.getElementById("appList");
+  list.innerHTML = "";
+
+  data.apps.forEach(app => {
+
+    const item = document.createElement("a");
+
+    item.className = "app-link";
+    item.href = app[3];
+
+    // Mantém a navegação dentro da WebView.
+    item.target = "_self";
+
+    item.innerHTML = `
+      <div class="link-icon">
+        <i class='bx ${app[2]}'></i>
+      </div>
+
+      <div class="link-info">
+        <h3>${app[0]}</h3>
+        <p>${app[1]}</p>
+      </div>
+
+      <i class='bx bx-link-external link-arrow'></i>
+    `;
+
+    list.appendChild(item);
+
+  });
+
+  history.pushState({ page: "detail" }, "");
+  window.scrollTo(0, 0);
+}
+
+/* BACK */
+
+function goBack() {
+
+  if (document.getElementById("detail").style.display === "block") {
+    history.back();
+  }
+
+}
+
+window.addEventListener("popstate", () => {
+
+  document.getElementById("detail").style.display = "none";
+  document.getElementById("home").style.display = "block";
+
+  window.scrollTo(0, 0);
+
+});
+
+/* SEARCH */
+
+function searchApps() {
+
+  const query = document
+    .getElementById("searchInput")
+    .value.toLowerCase();
+
+  document.querySelectorAll(".app-card").forEach(card => {
+
+    const name = card.dataset.search.toLowerCase();
+
+    card.classList.toggle(
+      "hidden",
+      !name.includes(query)
+    );
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>
