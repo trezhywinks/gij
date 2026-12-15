@@ -1,693 +1,1921 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080c">
-<title>T7 Apps</title>
-
+<title>T7 Browser</title>
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--purple:#a855f7;--bg:#08080c;--surface:#15151d;--line:#ffffff12}
+html{min-height:100%;background:var(--bg)}
+body{background:var(--bg);color:white;font-family:Arial,sans-serif;min-height:100vh;min-height:100dvh}
+button,input{font-family:inherit}
+button{cursor:pointer}
+#app{
+max-width:600px;
+min-height:100vh;
+min-height:100dvh;
+margin:auto;
+padding:calc(18px + env(safe-area-inset-top)) 16px 230px;
+overflow:hidden;
+position:relative
 }
-
-body {
-  background: #08080c;
-  color: #fff;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-:root {
-  --purple: #a855f7;
-  --pink: #ec4899;
-  --surface: #15151c;
-  --line: #ffffff12;
-}
-
-#app {
-  width: 100%;
-  max-width: 600px;
-  min-height: 100vh;
-  margin: auto;
-  padding: 20px 17px 40px;
-  position: relative;
-  overflow: hidden;
-}
-
-/* BACKGROUND */
-
-.background-glow {
-  position: fixed;
-  width: 280px;
-  height: 280px;
-  background: #8b36ff;
-  filter: blur(150px);
-  opacity: .17;
-  top: -100px;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
+.glow{position:fixed;width:280px;height:280px;background:#9333ea;filter:blur(140px);opacity:.15;top:-100px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:-1}
 
 /* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 22px}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1.5px}
+.logo span,.settings-logo span{color:var(--purple)}
+.header-icon{width:41px;height:41px;display:grid;place-items:center;border:1px solid var(--line);background:#ffffff08;border-radius:14px;font-size:21px}
+.intro{margin-bottom:20px}
+.intro small,.page-heading small{color:#b879f5;letter-spacing:2px;font-size:9px;font-weight:bold}
+.intro h1,.page-heading h1{font-size:25px;line-height:1.2;margin-top:9px}
+.intro p,.page-heading p{color:#85818e;font-size:11px;margin-top:8px;line-height:1.6}
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 2px 25px;
-}
+/* HOME ANIMATIONS */
+#homePage.home-animate .header{animation:homeHeader .8s ease both}
+#homePage.home-animate .intro{animation:homeRise .8s .08s ease both}
+#homePage.home-animate .slider{animation:homeSlider .9s .18s cubic-bezier(.2,.8,.2,1) both}
+#homePage.home-animate .search-box{animation:homeRise .8s .28s ease both}
+#homePage.home-animate .quick-search{animation:homeRise .8s .36s ease both}
+#homePage.home-animate .section-title{animation:homeRise .7s .42s ease both}
+#homePage.home-animate .app-card{animation:homeCard .7s ease both}
+#homePage.home-animate .app-card:nth-child(1){animation-delay:.43s}
+#homePage.home-animate .app-card:nth-child(2){animation-delay:.52s}
+#homePage.home-animate .app-card:nth-child(3){animation-delay:.61s}
+#homePage.home-animate .app-card:nth-child(4){animation-delay:.70s}
+#homePage.home-animate .download-panel,
+#homePage.home-animate #historyList{animation:homeRise .7s .65s ease both}
 
-.logo {
-  font-size: 25px;
-  font-weight: 900;
-  letter-spacing: -1.5px;
-}
+@keyframes homeHeader{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes homeRise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+@keyframes homeSlider{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes homeCard{from{opacity:0;transform:translateX(22px) translateY(12px) scale(.96)}to{opacity:1;transform:translateX(0) translateY(0) scale(1)}}
+@keyframes slideText{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideFloat{0%,100%{transform:translateY(-50%) rotate(-5deg)}50%{transform:translateY(calc(-50% - 9px)) rotate(5deg)}}
 
-.logo span {
-  color: var(--purple);
-}
-
-.header-icon {
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #ffffff08;
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-  color: #ddd;
-}
-
-/* HERO */
-
-.hero {
-  padding: 25px 21px;
-  border: 1px solid #a855f72b;
-  border-radius: 23px;
-  background:
-    radial-gradient(circle at 90% 10%, #a855f72d, transparent 45%),
-    linear-gradient(135deg,#1c122b,#111118 70%);
-  position: relative;
-  overflow: hidden;
-  animation: appear .7s ease;
-}
-
-.hero::after {
-  content: "✦";
-  position: absolute;
-  right: 25px;
-  top: 20px;
-  font-size: 75px;
-  color: #ffffff0b;
-}
-
-.hero-label {
-  color: #c084fc;
-  font-size: 10px;
-  font-weight: bold;
-  letter-spacing: 2px;
-  margin-bottom: 13px;
-}
-
-.hero h1 {
-  font-size: 27px;
-  line-height: 1.2;
-  max-width: 280px;
-}
-
-.hero p {
-  color: #aaa3b5;
-  font-size: 12px;
-  line-height: 1.6;
-  margin-top: 10px;
-}
+/* SLIDER */
+.slider{position:relative;width:100%;height:166px;overflow:hidden;border-radius:22px;margin-bottom:21px}
+.slides{display:flex;height:100%;transition:transform .7s cubic-bezier(.22,.8,.25,1)}
+.slide{flex:0 0 100%;height:100%;padding:21px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.slide:nth-child(1){background:linear-gradient(115deg,#f4d9ff,#e8caff 55%,#d7c4ff);color:#39165a}
+.slide:nth-child(2){background:linear-gradient(115deg,#d9f4ff,#c6e9ff 55%,#d8d5ff);color:#163d62}
+.slide:nth-child(3){background:linear-gradient(115deg,#ffe8d5,#ffd7df 55%,#f4d1ff);color:#682c4b}
+.slide small{font-size:9px;font-weight:900;letter-spacing:2px;opacity:.7}
+.slide h2{font-size:23px;margin-top:9px;max-width:230px}
+.slide p{font-size:10px;margin-top:7px;opacity:.75}
+#homePage.home-animate .slide h2,
+#homePage.home-animate .slide p{animation:slideText .7s ease both}
+.slide-art{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:75px;opacity:.18}
+#homePage.home-animate .slide-art{animation:slideFloat 3s ease-in-out infinite}
+.slider-dots{position:absolute;bottom:12px;left:21px;display:flex;gap:6px}
+.slider-dots button{border:0;width:6px;height:6px;border-radius:10px;background:#ffffff80;transition:.3s}
+.slider-dots button.active{width:20px;background:#fff}
 
 /* SEARCH */
+.search-box{display:flex;align-items:center;height:54px;gap:10px;padding:0 12px;background:#15151d;border:1px solid #a855f744;border-radius:16px}
+.search-box>i{font-size:21px;color:#c084fc}
+.search-box input{flex:1;width:0;min-width:0;border:0;outline:0;background:none;color:white;font-size:12px}
+.search-box input::placeholder{color:#777}
+.search-box button{width:36px;height:36px;border:0;border-radius:11px;background:#a855f7;color:white;font-size:20px}
+.quick-search{display:flex;gap:8px;overflow-x:auto;padding:12px 0 5px;scrollbar-width:none}
+.quick-search button{white-space:nowrap;background:#171720;border:1px solid var(--line);color:#aaa;padding:9px 13px;border-radius:20px;font-size:10px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:25px 2px 15px}
+.section-title h2{font-size:15px}
+.section-title span{color:#777;font-size:9px;letter-spacing:1px}
+.apps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.app-card{min-width:0;padding:13px 4px 12px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b1b24,#111117);display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;transition:transform .2s}
+.app-card:active{transform:scale(.94)}
+.app-icon{width:49px;height:49px;border-radius:16px;display:grid;place-items:center;font-size:29px;margin-bottom:10px}
+.instagram{background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)}
+.google{background:#fff;color:#4285f4}
+.youtube{background:#ff0033}
+.tiktok{background:#080808;color:#25f4ee;border:1px solid #333}
+.app-card h3{font-size:10px}
+.app-card p{color:#777;font-size:8px;margin-top:5px}
 
-.search {
-  margin: 23px 0;
-  background: #15151c;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  height: 51px;
-  display: flex;
-  align-items: center;
-  padding: 0 15px;
-  gap: 12px;
+/* DOWNLOAD AND HISTORY */
+.download-panel{display:none;margin-top:17px;padding:16px;background:linear-gradient(135deg,#20122e,#15151d);border:1px solid #a855f744;border-radius:17px}
+.download-panel.show{display:block}
+.download-top{display:flex;align-items:center;gap:12px}
+.download-icon{width:43px;height:43px;border-radius:13px;background:#a855f722;color:#c084fc;display:grid;place-items:center;font-size:23px}
+.download-info{flex:1;min-width:0}
+.download-info h3{font-size:12px}
+.download-info p{color:#888;font-size:9px;margin-top:5px;overflow-wrap:anywhere}
+.download-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;margin-top:13px;border:0;border-radius:12px;color:white;background:linear-gradient(100deg,#a855f7,#8138d6);font-weight:bold;font-size:12px;text-decoration:none}
+.history-item{display:flex;align-items:center;gap:10px;padding:13px;border-radius:13px;border:1px solid var(--line);background:#15151d;margin-bottom:9px;cursor:pointer;font-size:11px}
+.history-item i{color:#b879f5;font-size:19px}
+.history-item span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* BROWSER */
+#browser{display:none}
+.browser-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.control{flex-shrink:0;width:39px;height:39px;border:1px solid var(--line);border-radius:12px;background:#191922;color:white;display:grid;place-items:center;font-size:20px}
+.address{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:43px;background:#171720;border:1px solid #a855f744;border-radius:13px;padding:0 10px}
+.address i{color:#b879f5}
+.address input{min-width:0;width:100%;color:white;border:0;outline:0;background:none;font-size:10px}
+.browser-actions{display:flex;gap:8px;margin-bottom:15px}
+.browser-actions button{flex:1;height:39px;border-radius:12px;border:1px solid var(--line);background:#15151d;color:#bbb;font-size:19px}
+.browser-status{padding:11px;border-radius:12px;background:#a855f710;border:1px solid #a855f725;color:#bcaacb;font-size:10px;line-height:1.5;margin-bottom:14px}
+.browser-title{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px}
+.browser-title h2{font-size:14px}
+.browser-title span{color:#a855f7;font-size:9px}
+
+/* PAGES */
+.app-page{display:none}
+.app-page.active{display:block;animation:pageEnter .4s ease both}
+.page-heading{padding:10px 2px 22px}
+#playlistPage .page-heading{padding-top:0}
+.empty-state{padding:38px 20px;text-align:center;background:#14141c;border:1px solid var(--line);border-radius:20px;margin-top:20px}
+.empty-state i{font-size:43px;color:#a855f7;display:block;margin-bottom:13px}
+.empty-state h3{font-size:14px;margin-bottom:7px}
+.empty-state p{font-size:10px;color:#85818e;line-height:1.6}
+.footer{text-align:center;color:#666;font-size:10px;margin-top:35px;padding:15px}
+
+/* PLAYLIST HERO - FULL BLEED / IPHONE SAFE AREA */
+.playlist-hero{
+position:relative;
+width:calc(100% + 32px);
+height:calc(265px + env(safe-area-inset-top));
+overflow:hidden;
+border-radius:0;
+margin:calc(-18px - env(safe-area-inset-top)) -16px 25px;
+background:var(--bg);
+isolation:isolate;
+box-shadow:none;
+}
+.playlist-hero img{
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
+object-fit:cover;
+object-position:center top;
+z-index:-2;
+opacity:1;
+-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 32%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.78) 58%,rgba(0,0,0,.48) 70%,rgba(0,0,0,.20) 82%,rgba(0,0,0,.05) 94%,transparent 100%);
+mask-image:linear-gradient(to bottom,#000 0%,#000 32%,rgba(0,0,0,.96) 45%,rgba(0,0,0,.78) 58%,rgba(0,0,0,.48) 70%,rgba(0,0,0,.20) 82%,rgba(0,0,0,.05) 94%,transparent 100%);
+}
+.playlist-hero:after{
+content:"";
+position:absolute;
+inset:0;
+z-index:-1;
+pointer-events:none;
+background:
+linear-gradient(to bottom,rgba(8,8,12,0) 0%,rgba(8,8,12,.03) 28%,rgba(8,8,12,.12) 43%,rgba(8,8,12,.35) 57%,rgba(8,8,12,.65) 72%,rgba(8,8,12,.88) 86%,var(--bg) 100%),
+linear-gradient(90deg,rgba(0,0,0,.20),transparent 85%);
+}
+.playlist-hero-content{
+position:absolute;
+left:19px;
+right:19px;
+bottom:20px;
+display:flex;
+align-items:flex-end;
+justify-content:space-between;
+gap:12px;
+z-index:2;
+}
+.playlist-hero-text{flex:1;min-width:0;overflow:hidden}
+.playlist-hero-label{font-size:9px;color:#e3c6ff;letter-spacing:2.5px;font-weight:bold;text-shadow:0 2px 12px #000}
+.playlist-title-viewport{width:100%;max-width:100%;overflow:hidden;position:relative;margin-top:8px}
+.playlist-hero-content h2{font-size:23px;line-height:1.15;margin:0;width:max-content;max-width:none;white-space:nowrap;text-shadow:0 3px 15px #000}
+.playlist-hero-content h2.marquee{display:flex;flex-wrap:nowrap;width:max-content;will-change:transform;animation:playlistMarquee 28s linear infinite}
+.playlist-marquee-part{display:block;flex:0 0 auto;white-space:nowrap;padding-right:65px}
+@keyframes playlistMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.playlist-hero-content p{font-size:10px;color:#e0d3e9;margin-top:7px;text-shadow:0 2px 10px #000}
+.hero-buttons{display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0}
+.hero-edit-button{flex-shrink:0;width:40px;height:40px;border:1px solid #ffffff55;border-radius:13px;background:#09070caa;color:white;font-size:21px;backdrop-filter:blur(12px);display:grid;place-items:center}
+.hero-edit-button:active{transform:scale(.92)}
+.hero-name-button{width:40px;height:40px;border:1px solid #c084fc88;border-radius:13px;background:#6d28d988;color:white;font-size:19px;backdrop-filter:blur(12px);display:grid;place-items:center;box-shadow:0 0 18px #a855f733}
+.hero-name-button:active{transform:scale(.92)}
+.playlist-hero:active{transform:scale(.995)}
+.library-count{font-size:10px;color:#888;margin:0 2px 15px}
+.playlist-list{display:flex;flex-direction:column;gap:12px}
+
+/* MEDIA CARDS */
+.media-card{
+position:relative;
+display:flex;
+align-items:center;
+gap:12px;
+min-height:83px;
+padding:10px;
+background:linear-gradient(110deg,#191923,#121219);
+border:1px solid #ffffff12;
+border-radius:16px;
+transition:background .2s,border-color .2s,box-shadow .3s;
+animation:mediaCardEnter .55s cubic-bezier(.2,.8,.2,1) both
+}
+.media-card:nth-child(2){animation-delay:.05s}
+.media-card:nth-child(3){animation-delay:.1s}
+.media-card:nth-child(4){animation-delay:.15s}
+.media-card:nth-child(5){animation-delay:.2s}
+.media-card:active{transform:scale(.985);background:#21152d}
+.media-cover{
+width:62px;
+height:62px;
+flex-shrink:0;
+border-radius:12px;
+overflow:hidden;
+background:linear-gradient(145deg,#32154b,#17121e);
+display:grid;
+place-items:center;
+position:relative
+}
+.media-cover img{width:100%;height:100%;object-fit:cover}
+.media-cover>i{font-size:29px;color:#c084fc}
+.media-card-info{flex:1;min-width:0}
+.media-card-info h3{
+font-size:12px;
+font-weight:bold;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+max-width:100%
+}
+.media-card-info p{
+font-size:9px;
+color:#a69bad;
+margin-top:7px;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis
+}
+.media-type{
+display:inline-flex;
+align-items:center;
+gap:4px;
+margin-top:7px;
+color:#c084fc;
+font-size:8px;
+text-transform:uppercase;
+letter-spacing:.7px
+}
+.media-menu{width:34px;height:38px;flex-shrink:0;border:0;background:transparent;color:#aaa;font-size:23px;border-radius:10px}
+.media-menu:active{background:#ffffff12}
+
+/* CARD ATUALMENTE TOCANDO */
+.media-card.playing{
+border-color:#a855f799;
+background:linear-gradient(110deg,#29183a,#17121f);
+box-shadow:0 0 18px #a855f71c,inset 0 0 18px #a855f70b;
+animation:mediaPlayingPulse 2s ease-in-out infinite;
+}
+.media-card.playing .media-cover{
+box-shadow:0 0 0 1px #c084fc88,0 0 18px #a855f755;
+}
+.media-card.playing .media-card-info h3{color:#e4caff}
+.media-card.playing .media-type{color:#d8b4fe}
+
+/* EQUALIZADOR ANIMADO */
+.playing-equalizer{
+position:absolute;
+inset:0;
+display:flex;
+align-items:flex-end;
+justify-content:center;
+gap:3px;
+padding:0 0 10px;
+background:linear-gradient(to top,#09050dcc,transparent 75%);
+}
+.playing-equalizer span{
+width:4px;
+height:9px;
+border-radius:5px;
+background:#e9d5ff;
+box-shadow:0 0 8px #c084fc;
+animation:equalizerMove .65s ease-in-out infinite alternate;
+}
+.playing-equalizer span:nth-child(1){animation-delay:-.35s}
+.playing-equalizer span:nth-child(2){animation-delay:-.15s}
+.playing-equalizer span:nth-child(3){animation-delay:-.5s}
+.playing-equalizer span:nth-child(4){animation-delay:-.25s}
+.playing-equalizer span:nth-child(5){animation-delay:-.42s}
+
+@keyframes equalizerMove{
+from{height:5px;opacity:.65}
+to{height:25px;opacity:1}
+}
+@keyframes mediaPlayingPulse{
+0%,100%{box-shadow:0 0 12px #a855f718,inset 0 0 12px #a855f708}
+50%{box-shadow:0 0 22px #a855f733,inset 0 0 18px #a855f712}
+}
+@keyframes mediaCardEnter{
+from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(3px)}
+to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
 }
 
-.search i {
-  font-size: 21px;
-  color: #a855f7;
+/* FILE MANAGER */
+.storage-card{padding:16px;background:linear-gradient(135deg,#21132f,#15151d);border:1px solid #a855f733;border-radius:17px;margin-bottom:20px}
+.storage-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.storage-top h3{font-size:12px}
+.storage-top i{font-size:22px;color:#c084fc}
+.storage-bar{height:6px;background:#ffffff12;border-radius:10px;overflow:hidden}
+.storage-bar span{display:block;width:35%;height:100%;background:linear-gradient(90deg,#8138d6,#c084fc);border-radius:10px}
+.storage-card p{font-size:9px;color:#999;margin-top:9px}
+.folder-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.folder-card{display:flex;align-items:center;gap:12px;padding:15px 12px;border:1px solid var(--line);border-radius:15px;background:#15151d;text-align:left;color:white;min-width:0}
+.folder-card>i{font-size:29px;color:#b879f5}
+.folder-card div{min-width:0}
+.folder-card h3{font-size:11px}
+.folder-card p{font-size:9px;color:#777;margin-top:5px}
+.folder-list{margin-top:20px}
+.folder-list-title{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.folder-list-title button{border:0;background:none;color:#c084fc;font-size:22px}
+.folder-list-title h3{font-size:13px}
+.folder-file{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);background:#15151d;border-radius:13px;margin-bottom:8px}
+.folder-file>i{font-size:23px;color:#b879f5}
+.folder-file div{min-width:0;flex:1}
+.folder-file h4{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-file p{font-size:9px;color:#777;margin-top:5px}
+.folder-file button{border:0;background:#a855f722;color:#d8b4fe;padding:8px 10px;border-radius:8px;font-size:9px}
+.file-note{padding:13px;background:#a855f710;border:1px solid #a855f725;border-radius:13px;color:#9f91ad;font-size:10px;line-height:1.6;margin-top:18px}
+#fileInput,#coverInput,#playlistCoverInput{display:none}
+
+/* SETTINGS */
+.settings-card{padding:17px;background:#15151d;border:1px solid var(--line);border-radius:17px;margin-bottom:12px}
+.settings-card h3{font-size:12px;margin-bottom:13px}
+.settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff0c}
+.settings-row:last-child{border-bottom:0;padding-bottom:0}
+.settings-row span{color:#888;font-size:10px}
+.settings-row strong{font-size:10px;color:#e6d5f5;text-align:right}
+.about-text{color:#888;font-size:10px;line-height:1.8}
+.settings-logo{font-size:29px;font-weight:900;margin-bottom:10px}
+
+/* NAVIGATION */
+#bottomNav{position:fixed;z-index:5000;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,600px);padding:9px 15px calc(9px + env(safe-area-inset-bottom));background:rgba(12,12,18,.96);border-top:1px solid #ffffff12;backdrop-filter:blur(22px);display:flex;align-items:center;justify-content:space-around;gap:5px;box-shadow:0 -10px 35px #0005}
+#bottomNav.hidden{display:none}
+.nav-item{position:relative;flex:1;min-width:0;min-height:55px;border:0;background:transparent;color:#77717f;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .25s,color .25s,transform .25s}
+.nav-item i{font-size:22px;transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
+.nav-item span{font-size:9px;font-weight:bold;transition:transform .25s,opacity .25s}
+.nav-item.active{color:#d9b5ff;background:#a855f714}
+.nav-item.active i{color:#c084fc;filter:drop-shadow(0 0 8px #a855f788)}
+.nav-item.nav-tap{animation:navTap .48s cubic-bezier(.2,.8,.2,1)}
+.nav-item.nav-tap i{animation:navIconTap .48s cubic-bezier(.2,.8,.2,1)}
+.nav-item.nav-tap span{animation:navTextTap .48s ease}
+@keyframes navTap{0%{transform:scale(1)}35%{transform:scale(.88)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes navIconTap{0%{transform:scale(1) rotate(0)}40%{transform:scale(.75) rotate(-12deg)}75%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes navTextTap{0%{opacity:1;transform:translateY(0)}40%{opacity:.5;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
+
+/* MINI PLAYER */
+#miniPlayer{display:none;position:fixed;z-index:4900;bottom:calc(94px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 28px),570px);padding:12px 13px 10px;background:rgba(24,20,31,.97);border:1px solid #a855f766;border-radius:19px;box-shadow:0 12px 40px #000b,0 0 24px #a855f722;backdrop-filter:blur(22px)}
+#miniPlayer.show{display:block;animation:playerEnter .55s cubic-bezier(.16,1,.3,1) both}
+@keyframes playerEnter{0%{opacity:0;transform:translate(-50%,35px) scale(.94);filter:blur(5px)}65%{opacity:1;transform:translate(-50%,-4px) scale(1.01);filter:blur(0)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+.player-main{display:flex;align-items:center;gap:9px}
+.player-cover{width:46px;height:46px;flex-shrink:0;border-radius:12px;overflow:hidden;background:#321b45;display:grid;place-items:center}
+.player-cover img{width:100%;height:100%;object-fit:cover}
+.player-cover i{font-size:23px;color:#c084fc}
+.player-info{flex:1;min-width:0}
+.player-info h4{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-info p{font-size:9px;color:#999;margin-top:5px}
+.player-controls{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.player-controls button{width:30px;height:36px;border:0;border-radius:10px;background:#ffffff0c;color:#eee;font-size:19px;display:grid;place-items:center;transition:transform .2s,background .2s,color .2s}
+.player-controls button:active{transform:scale(.86)}
+.player-controls .main-play{width:34px;background:linear-gradient(135deg,#b66aff,#8138d6);color:white;font-size:23px;box-shadow:0 4px 14px #a855f744}
+.player-controls .close-player{color:#999;font-size:18px}
+.player-controls .repeat-control{color:#9a91a3}
+.player-controls .repeat-control.active{color:#d8b4fe;background:#a855f733}
+.player-progress{display:flex;align-items:center;gap:8px;margin-top:10px}
+.player-progress span{font-size:8px;color:#999;min-width:28px;text-align:center}
+#progressRange{flex:1;width:100%;height:3px;accent-color:#c084fc;cursor:pointer}
+#nativePlayerStatus{font-size:8px;color:#9c83b0;text-align:center;margin-top:5px;display:none}
+
+/* VIDEO PLAYER */
+#videoPlayerView{display:none;position:fixed;z-index:8000;inset:0;background:#050507;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+#videoPlayerView.show{display:flex}
+.video-view-top{width:100%;max-width:600px;display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.video-view-top h3{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%}
+.video-view-top button{border:0;background:#ffffff12;color:white;width:38px;height:38px;border-radius:12px;font-size:22px}
+#mainVideo{width:100%;max-width:600px;max-height:70vh;background:#000;border-radius:14px}
+.video-view-hint{font-size:9px;color:#777;margin-top:14px;text-align:center}
+
+/* EDIT MODAL */
+#editModal{display:none;position:fixed;inset:0;z-index:10000;background:#000c;backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px}
+#editModal.show{display:flex}
+.edit-card{width:100%;max-width:360px;padding:21px;background:#17141e;border:1px solid #a855f755;border-radius:22px;box-shadow:0 20px 60px #0009}
+.edit-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+.edit-header h2{font-size:16px}
+.edit-header button{border:0;background:#ffffff10;color:#aaa;width:32px;height:32px;border-radius:10px;font-size:19px}
+.edit-cover{width:100px;height:100px;margin:0 auto 15px;border-radius:17px;overflow:hidden;background:#321b45;display:grid;place-items:center}
+.edit-cover img{width:100%;height:100%;object-fit:cover}
+.edit-cover i{font-size:40px;color:#c084fc}
+.edit-cover-button{display:block;text-align:center;margin-bottom:18px;color:#c084fc;font-size:10px;font-weight:bold}
+.edit-label{display:block;color:#999;font-size:10px;margin-bottom:7px}
+.edit-input{width:100%;height:45px;border:1px solid #ffffff18;background:#0e0d13;border-radius:11px;padding:0 12px;color:white;outline:none;font-size:12px;margin-bottom:15px}
+.edit-input:focus{border-color:#a855f7}
+.edit-actions{display:flex;gap:9px}
+.edit-actions button{flex:1;height:43px;border:0;border-radius:11px;font-size:11px;font-weight:bold}
+.save-edit{background:linear-gradient(100deg,#a855f7,#8138d6);color:white}
+.cancel-edit{background:#ffffff0d;color:#aaa}
+.delete-edit{width:100%;margin-top:10px;height:38px;border:1px solid #ff555533;background:#ff333310;color:#ff8585;border-radius:11px;font-size:10px}
+
+/* PLAYLIST NAME MODAL */
+#playlistNameModal{display:none;position:fixed;inset:0;z-index:11000;align-items:center;justify-content:center;padding:20px;background:#000c;backdrop-filter:blur(10px)}
+#playlistNameModal.show{display:flex}
+.playlist-name-card{width:100%;max-width:360px;padding:22px;border:1px solid #a855f766;border-radius:21px;background:linear-gradient(145deg,#21152d,#111117 75%);box-shadow:0 20px 60px #000b}
+.playlist-name-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.playlist-name-header h2{font-size:16px}
+.playlist-name-header button{width:33px;height:33px;border:0;border-radius:10px;background:#ffffff10;color:#aaa;font-size:20px}
+.playlist-name-card p{color:#999;font-size:10px;line-height:1.6;margin-bottom:15px}
+.playlist-name-card label{display:block;font-size:10px;color:#c084fc;margin-bottom:8px}
+#playlistNameInput{width:100%;height:47px;padding:0 13px;border:1px solid #ffffff20;border-radius:12px;background:#0c0b11;color:white;outline:none;font-size:12px;margin-bottom:15px}
+#playlistNameInput:focus{border-color:#a855f7}
+.playlist-name-actions{display:flex;gap:9px}
+.playlist-name-actions button{flex:1;height:43px;border:0;border-radius:11px;font-size:11px;font-weight:bold}
+#cancelPlaylistName{background:#ffffff0d;color:#aaa}
+#savePlaylistName{background:linear-gradient(100deg,#a855f7,#8138d6);color:white}
+
+/* APP PROMPT */
+#appPrompt{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:22px;background:#000b;backdrop-filter:blur(9px)}
+#appPrompt.show{display:flex}
+.prompt-card{width:100%;max-width:350px;padding:23px 20px 18px;border:1px solid #a855f755;border-radius:23px;background:linear-gradient(145deg,#21152d,#111117 75%);text-align:center}
+.prompt-icon{width:61px;height:61px;display:grid;place-items:center;margin:0 auto 15px;border-radius:19px;background:#a855f722;color:#c084fc;font-size:31px}
+.prompt-card h2{font-size:17px;margin-bottom:8px}
+.prompt-card p{color:#999;font-size:11px;line-height:1.6;margin-bottom:19px}
+.prompt-buttons{display:flex;flex-direction:column;gap:9px}
+.prompt-buttons button{width:100%;min-height:45px;border:0;border-radius:13px;font-size:12px;font-weight:bold}
+#openAppButton{color:white;background:linear-gradient(100deg,#a855f7,#8138d6)}
+#continueButton{color:#e5d5f5;background:#ffffff0d;border:1px solid #ffffff18}
+#cancelButton{color:#85818e;background:transparent;min-height:35px}
+
+/* TOAST */
+#t7Toast{position:fixed;z-index:12000;left:50%;bottom:calc(105px + env(safe-area-inset-bottom));transform:translate(-50%,18px);width:max-content;max-width:calc(100% - 36px);padding:12px 16px;display:flex;align-items:center;gap:9px;border:1px solid #a855f755;border-radius:14px;background:rgba(25,20,33,.97);box-shadow:0 12px 35px #0009;backdrop-filter:blur(18px);color:#eee;font-size:11px;line-height:1.4;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility .25s}
+#t7Toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#t7Toast i{font-size:19px;color:#c084fc;flex-shrink:0}
+#t7Toast.error{border-color:#ff777755}
+#t7Toast.error i{color:#ff8585}
+
+@keyframes pageEnter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:390px){
+.player-main{gap:6px}
+.player-cover{width:40px;height:40px}
+.player-controls{gap:3px}
+.player-controls button{width:27px;height:34px;font-size:17px}
+.player-controls .main-play{width:31px;font-size:21px}
+.player-info h4{font-size:10px}
+.player-info p{font-size:8px}
 }
-
-.search input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: white;
-  font-size: 13px;
+@media(max-width:360px){
+#app{padding-left:12px;padding-right:12px}
+.media-cover{width:55px;height:55px}
+.playlist-hero{
+width:calc(100% + 24px);
+height:calc(235px + env(safe-area-inset-top));
+margin:calc(-18px - env(safe-area-inset-top)) -12px 25px;
 }
-
-.search input::placeholder {
-  color: #777;
 }
-
-/* SECTION */
-
-.section-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 25px 2px 14px;
-}
-
-.section-title h2 {
-  font-size: 16px;
-}
-
-.section-title span {
-  color: #8e8998;
-  font-size: 10px;
-}
-
-/* GRID */
-
-.apps-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.app-card {
-  background: linear-gradient(145deg,#1a1a23,#111117);
-  border: 1px solid var(--line);
-  border-radius: 19px;
-  padding: 16px;
-  min-height: 145px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: .25s;
-  animation: cardEnter .6s both;
-}
-
-.app-card:active {
-  transform: scale(.96);
-  background: #25202f;
-}
-
-.app-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
-  display: grid;
-  place-items: center;
-  font-size: 29px;
-  margin-bottom: 14px;
-}
-
-.instagram {
-  background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);
-}
-
-.google {
-  background: #fff;
-  color: #4285f4;
-}
-
-.youtube {
-  background: #ff0033;
-}
-
-.tiktok {
-  background: #080808;
-  color: #25f4ee;
-  border: 1px solid #333;
-}
-
-.app-card h3 {
-  font-size: 14px;
-  margin-bottom: 5px;
-}
-
-.app-card p {
-  color: #85818e;
-  font-size: 10px;
-}
-
-.app-arrow {
-  position: absolute;
-  right: 13px;
-  bottom: 15px;
-  color: #777;
-  font-size: 19px;
-}
-
-/* CATEGORY COLORS */
-
-.category-instagram {
-  border-color: #d946ef30;
-}
-
-.category-google {
-  border-color: #4285f430;
-}
-
-.category-youtube {
-  border-color: #ff003330;
-}
-
-.category-tiktok {
-  border-color: #25f4ee25;
-}
-
-/* INTERNAL PAGE */
-
-#detail {
-  display: none;
-  animation: pageEnter .35s ease;
-}
-
-.back-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: white;
-  border: 1px solid var(--line);
-  background: #191922;
-  padding: 12px 17px;
-  border-radius: 13px;
-  font-size: 13px;
-  margin-bottom: 25px;
-  cursor: pointer;
-}
-
-.back-button i {
-  font-size: 20px;
-}
-
-.detail-banner {
-  border-radius: 22px;
-  padding: 24px;
-  background: linear-gradient(140deg,#241536,#13131b);
-  border: 1px solid #ffffff12;
-  margin-bottom: 22px;
-}
-
-.detail-banner .app-icon {
-  width: 62px;
-  height: 62px;
-  font-size: 37px;
-}
-
-.detail-banner h1 {
-  font-size: 25px;
-  margin-bottom: 8px;
-}
-
-.detail-banner p {
-  color: #aaa;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.app-list {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-
-.app-link {
-  display: flex;
-  align-items: center;
-  padding: 15px;
-  gap: 13px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: #15151d;
-  text-decoration: none;
-  color: white;
-  transition: .2s;
-}
-
-.app-link:active {
-  transform: scale(.97);
-  background: #25202e;
-}
-
-.link-icon {
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  border-radius: 13px;
-  background: #ffffff0b;
-  font-size: 23px;
-  color: #c084fc;
-}
-
-.link-info {
-  flex: 1;
-}
-
-.link-info h3 {
-  font-size: 13px;
-  margin-bottom: 5px;
-}
-
-.link-info p {
-  font-size: 10px;
-  color: #898590;
-}
-
-.link-arrow {
-  color: #777;
-  font-size: 20px;
-}
-
-/* FOOTER */
-
-.footer {
-  text-align: center;
-  color: #66616f;
-  font-size: 10px;
-  margin-top: 40px;
-  padding: 20px;
-}
-
-.footer strong {
-  color: #a855f7;
-}
-
-/* ANIMATIONS */
-
-@keyframes appear {
-  from { opacity: 0; transform: translateY(15px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes cardEnter {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pageEnter {
-  from { opacity: 0; transform: translateX(15px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-.hidden {
-  display: none !important;
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
 
 <body>
-
-<div class="background-glow"></div>
-
+<div class="glow"></div>
 <div id="app">
 
-  <!-- HOME -->
+<section class="app-page active home-animate" id="homePage">
+<header class="header">
+<div class="logo">T7<span>.</span> BROWSER</div>
+<div class="header-icon"><i class='bx bx-globe'></i></div>
+</header>
 
-  <div id="home">
+<section class="intro">
+<small>YOUR DIGITAL EXPERIENCE</small>
+<h1>Explore beyond limits.</h1>
+<p>Search, discover and access your favorite websites.</p>
+</section>
 
-    <header class="header">
-      <div class="logo">T7<span>.</span> APPS</div>
-      <div class="header-icon">
-        <i class='bx bx-grid-alt'></i>
-      </div>
-    </header>
-
-    <section class="hero">
-      <div class="hero-label">T7 APPLICATION CENTER</div>
-      <h1>Everything you need, in one place.</h1>
-      <p>
-        Explore your favorite applications and services
-        through a simple and modern experience.
-      </p>
-    </section>
-
-    <div class="search">
-      <i class='bx bx-search'></i>
-      <input id="searchInput" type="text"
-        placeholder="Search applications..."
-        oninput="searchApps()">
-    </div>
-
-    <div class="section-title">
-      <h2>Explore applications</h2>
-      <span>4 CATEGORIES</span>
-    </div>
-
-    <div class="apps-grid" id="appsGrid">
-
-      <div class="app-card category-instagram"
-        data-search="instagram threads meta"
-        onclick="openCategory('instagram')">
-        <div class="app-icon instagram">
-          <i class='bx bxl-instagram'></i>
-        </div>
-        <h3>Instagram</h3>
-        <p>Social & communication</p>
-        <i class='bx bx-right-arrow-alt app-arrow'></i>
-      </div>
-
-      <div class="app-card category-google"
-        data-search="google gmail maps drive translate"
-        onclick="openCategory('google')">
-        <div class="app-icon google">
-          <i class='bx bxl-google'></i>
-        </div>
-        <h3>Google</h3>
-        <p>Search & productivity</p>
-        <i class='bx bx-right-arrow-alt app-arrow'></i>
-      </div>
-
-      <div class="app-card category-youtube"
-        data-search="youtube music studio"
-        onclick="openCategory('youtube')">
-        <div class="app-icon youtube">
-          <i class='bx bxl-youtube'></i>
-        </div>
-        <h3>YouTube</h3>
-        <p>Videos & entertainment</p>
-        <i class='bx bx-right-arrow-alt app-arrow'></i>
-      </div>
-
-      <div class="app-card category-tiktok"
-        data-search="tiktok studio"
-        onclick="openCategory('tiktok')">
-        <div class="app-icon tiktok">
-          <i class='bx bxl-tiktok'></i>
-        </div>
-        <h3>TikTok</h3>
-        <p>Short videos & trends</p>
-        <i class='bx bx-right-arrow-alt app-arrow'></i>
-      </div>
-
-    </div>
-
-    <div class="footer">
-      Powered by <strong>T7</strong> · Application Center
-    </div>
-
-  </div>
-
-  <!-- INTERNAL DETAILS -->
-
-  <div id="detail">
-
-    <button class="back-button" onclick="goBack()">
-      <i class='bx bx-left-arrow-alt'></i>
-      Back to applications
-    </button>
-
-    <div class="detail-banner">
-      <div class="app-icon" id="detailIcon"></div>
-      <h1 id="detailTitle"></h1>
-      <p id="detailDescription"></p>
-    </div>
-
-    <div class="section-title">
-      <h2>Available services</h2>
-      <span>OFFICIAL LINKS</span>
-    </div>
-
-    <div class="app-list" id="appList"></div>
-
-    <div class="footer">
-      Powered by <strong>T7</strong>
-    </div>
-
-  </div>
-
+<div class="slider">
+<div class="slides" id="slides">
+<div class="slide"><small>01 — DISCOVER</small><h2>A new way to explore.</h2><p>Find anything, anytime.</p><i class='bx bx-compass slide-art'></i></div>
+<div class="slide"><small>02 — CONNECT</small><h2>Your favorite places.</h2><p>All your favorite websites in one place.</p><i class='bx bx-world slide-art'></i></div>
+<div class="slide"><small>03 — EXPERIENCE</small><h2>Browse your world.</h2><p>A smoother digital experience with T7.</p><i class='bx bx-rocket slide-art'></i></div>
+</div>
+<div class="slider-dots">
+<button class="active" onclick="goSlide(0)"></button>
+<button onclick="goSlide(1)"></button>
+<button onclick="goSlide(2)"></button>
+</div>
 </div>
 
+<form class="search-box" id="homeSearch">
+<i class='bx bx-search'></i>
+<input id="searchInput" placeholder="Search or enter a website..." autocomplete="off">
+<button type="submit"><i class='bx bx-right-arrow-alt'></i></button>
+</form>
+
+<div class="quick-search">
+<button onclick="openWebsite('https://www.google.com')">Google</button>
+<button onclick="openWebsite('https://www.youtube.com')">YouTube</button>
+<button onclick="openWebsite('https://www.instagram.com')">Instagram</button>
+<button onclick="openWebsite('https://www.tiktok.com')">TikTok</button>
+</div>
+
+<div class="section-title"><h2>Popular websites</h2><span>QUICK ACCESS</span></div>
+<div class="apps-grid">
+<div class="app-card" onclick="openWebsite('https://www.instagram.com')"><div class="app-icon instagram"><i class='bx bxl-instagram'></i></div><h3>Instagram</h3><p>Social</p></div>
+<div class="app-card" onclick="openWebsite('https://www.google.com')"><div class="app-icon google"><i class='bx bxl-google'></i></div><h3>Google</h3><p>Search</p></div>
+<div class="app-card" onclick="openWebsite('https://www.youtube.com')"><div class="app-icon youtube"><i class='bx bxl-youtube'></i></div><h3>YouTube</h3><p>Videos</p></div>
+<div class="app-card" onclick="openWebsite('https://www.tiktok.com')"><div class="app-icon tiktok"><i class='bx bxl-tiktok'></i></div><h3>TikTok</h3><p>Videos</p></div>
+</div>
+
+<div class="download-panel" id="downloadPanel">
+<div class="download-top"><div class="download-icon"><i class='bx bx-video'></i></div><div class="download-info"><h3>Video detected</h3><p id="videoURL"></p></div></div>
+<a id="downloadLink" class="download-button" href="#" download><i class='bx bx-download'></i> Download video</a>
+</div>
+
+<div class="section-title"><h2>Recent websites</h2><span onclick="clearHistory()" style="cursor:pointer">CLEAR</span></div>
+<div id="historyList"></div>
+<div class="footer">Powered by <strong>T7 Browser</strong></div>
+</section>
+
+<!-- PLAYLIST -->
+<section class="app-page" id="playlistPage">
+<div class="playlist-hero" id="playlistHero">
+<img id="playlistHeroImage" alt="Playlist cover" style="display:none">
+<div class="playlist-hero-content">
+<div class="playlist-hero-text">
+<div class="playlist-hero-label">T7 MEDIA COLLECTION</div>
+<div class="playlist-title-viewport" id="playlistTitleViewport">
+<h2 id="playlistHeroTitle">Your sound. Your world.</h2>
+</div>
+<p id="heroPlaylistSubtitle">Your personal music and video space.</p>
+</div>
+<div class="hero-buttons">
+<button class="hero-name-button" onclick="openPlaylistNameModal()" title="Change playlist name"><i class='bx bx-edit-alt'></i></button>
+<button class="hero-edit-button" onclick="document.getElementById('playlistCoverInput').click()" title="Change playlist image"><i class='bx bx-camera'></i></button>
+</div>
+</div>
+</div>
+
+<input type="file" id="playlistCoverInput" accept="image/*">
+
+<div class="page-heading">
+<small>YOUR MEDIA LIBRARY</small>
+<h1>Playlist</h1>
+<p>Your music and videos, organized in one place.</p>
+</div>
+
+<div class="library-count" id="playlistCount">0 ITEMS</div>
+<div class="playlist-list" id="playlistList"></div>
+</section>
+
+<!-- FILES -->
+<section class="app-page" id="filesPage">
+<div class="page-heading">
+<small>YOUR PERSONAL STORAGE</small>
+<h1>Files</h1>
+<p>Browse folders and organize your files.</p>
+</div>
+<div class="storage-card">
+<div class="storage-top"><h3>Device storage</h3><i class='bx bx-hdd'></i></div>
+<div class="storage-bar"><span></span></div>
+<p>Storage information is provided by the device integration.</p>
+</div>
+<div class="section-title"><h2>Folders</h2><span id="folderCount">5 FOLDERS</span></div>
+<div class="folder-grid" id="folderGrid">
+<button class="folder-card" onclick="openFolder('Downloads')"><i class='bx bxs-folder'></i><div><h3>Downloads</h3><p>Downloaded files</p></div></button>
+<button class="folder-card" onclick="openFolder('Videos')"><i class='bx bxs-folder'></i><div><h3>Videos</h3><p>Video collection</p></div></button>
+<button class="folder-card" onclick="openFolder('Music')"><i class='bx bxs-folder'></i><div><h3>Music</h3><p>Audio collection</p></div></button>
+<button class="folder-card" onclick="openFolder('Pictures')"><i class='bx bxs-folder'></i><div><h3>Pictures</h3><p>Image collection</p></div></button>
+<button class="folder-card" onclick="openFolder('Documents')"><i class='bx bxs-folder'></i><div><h3>Documents</h3><p>Documents and files</p></div></button>
+</div>
+<div class="folder-list" id="folderContents" style="display:none">
+<div class="folder-list-title"><button onclick="closeFolder()"><i class='bx bx-arrow-back'></i></button><h3 id="folderTitle">Folder</h3></div>
+<div id="folderFileList"></div>
+</div>
+<button onclick="requestMediaPicker()" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(100deg,#a855f7,#8138d6);margin-top:20px;color:white;font-size:12px;font-weight:bold"><i class='bx bx-folder-open'></i> Add music or video</button>
+<input type="file" id="fileInput" accept="audio/*,video/*" multiple>
+<div class="file-note"><i class='bx bx-info-circle'></i> Select a media file to add it to your Playlist. For real Android folder browsing, connect this screen to the Kodular storage components.</div>
+</section>
+
+<!-- SETTINGS -->
+<section class="app-page" id="settingsPage">
+<div class="page-heading"><small>PERSONALIZE YOUR EXPERIENCE</small><h1>Settings</h1><p>Application information and details.</p></div>
+<div class="settings-card">
+<div class="settings-logo">T7<span>.</span></div>
+<h3>T7 Browser</h3>
+<p class="about-text">A browser experience designed to make exploring the web simple, organized and accessible.</p>
+</div>
+<div class="settings-card">
+<h3>Application information</h3>
+<div class="settings-row"><span>Application</span><strong>T7 Browser</strong></div>
+<div class="settings-row"><span>Version</span><strong>1.1.0</strong></div>
+<div class="settings-row"><span>Created</span><strong>2026</strong></div>
+<div class="settings-row"><span>Developer</span><strong>T7</strong></div>
+<div class="settings-row"><span>Platform</span><strong>Kodular WebView</strong></div>
+</div>
+<div class="settings-card"><h3>About</h3><p class="about-text">T7 Browser brings browsing, media organization and file access together in one interface.<br><br>© 2026 T7. All rights reserved.</p></div>
+</section>
+
+<!-- BROWSER -->
+<section id="browser">
+<div class="browser-top">
+<button class="control" onclick="goHome()"><i class='bx bx-home'></i></button>
+<form class="address" id="addressForm"><i class='bx bx-globe'></i><input id="addressInput" placeholder="Enter URL or search..." autocomplete="off"></form>
+<button class="control" onclick="loadAddress()"><i class='bx bx-right-arrow-alt'></i></button>
+</div>
+<div class="browser-actions">
+<button onclick="goBack()"><i class='bx bx-chevron-left'></i></button>
+<button onclick="goForward()"><i class='bx bx-chevron-right'></i></button>
+<button onclick="reloadPage()"><i class='bx bx-refresh'></i></button>
+<button onclick="goHome()"><i class='bx bx-home-alt'></i></button>
+</div>
+<div class="browser-title"><h2>T7 Browser</h2><span>WEB NAVIGATION</span></div>
+<div class="browser-status"><i class='bx bx-info-circle'></i> Enter an address or search directly from T7 Browser. Websites are opened through your Kodular WebViewer.</div>
+<div class="download-panel" id="browserDownloadPanel">
+<div class="download-top"><div class="download-icon"><i class='bx bx-video'></i></div><div class="download-info"><h3>Direct video detected</h3><p id="browserVideoURL"></p></div></div>
+<a id="browserDownloadLink" class="download-button" href="#" download><i class='bx bx-download'></i> Download video</a>
+</div>
+<div class="section-title"><h2>Recent websites</h2><span onclick="clearHistory()" style="cursor:pointer">CLEAR</span></div>
+<div id="browserHistory"></div>
+</section>
+</div>
+
+<!-- MINI PLAYER -->
+<div id="miniPlayer">
+<div class="player-main">
+<div class="player-cover" id="playerCover"><i class='bx bx-music'></i></div>
+<div class="player-info"><h4 id="playerTitle">Nothing playing</h4><p id="playerSubtitle">T7 Media Player</p></div>
+<div class="player-controls">
+<button id="expandPlayer" onclick="expandVideoPlayer()" title="Open player"><i class='bx bx-expand-alt'></i></button>
+<button onclick="playPreviousMedia()" title="Previous track"><i class='bx bx-skip-previous'></i></button>
+<button class="main-play" id="playPauseButton" onclick="togglePlayback()" title="Play or pause"><i class='bx bx-play'></i></button>
+<button onclick="playNextMedia()" title="Next track"><i class='bx bx-skip-next'></i></button>
+<button class="repeat-control" id="repeatButton" onclick="cycleRepeatMode()" title="Repeat off"><i class='bx bx-repeat'></i></button>
+<button class="close-player" onclick="stopPlayback()" title="Stop"><i class='bx bx-x'></i></button>
+</div>
+</div>
+<div class="player-progress"><span id="currentTime">0:00</span><input id="progressRange" type="range" min="0" max="100" value="0"><span id="totalTime">0:00</span></div>
+<div id="nativePlayerStatus">Background playback is managed by the T7 app.</div>
+</div>
+
+<audio id="audioPlayer" preload="metadata"></audio>
+<video id="videoEngine" playsinline preload="metadata" style="display:none"></video>
+
+<!-- VIDEO PLAYER VIEW -->
+<div id="videoPlayerView">
+<div class="video-view-top"><h3 id="videoViewTitle">Now playing</h3><button onclick="closeVideoView()"><i class='bx bx-x'></i></button></div>
+<video id="mainVideo" controls playsinline></video>
+<div class="video-view-hint">T7 Media Player</div>
+</div>
+
+<!-- EDIT CARD -->
+<div id="editModal">
+<div class="edit-card">
+<div class="edit-header"><h2>Edit media</h2><button onclick="closeEditModal()"><i class='bx bx-x'></i></button></div>
+<div class="edit-cover" id="editCover"><i class='bx bx-image'></i></div>
+<label class="edit-cover-button" for="coverInput"><i class='bx bx-camera'></i> Change cover image</label>
+<input type="file" id="coverInput" accept="image/*">
+<label class="edit-label" for="editName">Media name</label>
+<input class="edit-input" id="editName" maxlength="100" placeholder="Enter a name">
+<div class="edit-actions"><button class="cancel-edit" onclick="closeEditModal()">Cancel</button><button class="save-edit" onclick="saveMediaEdit()">Save changes</button></div>
+<button class="delete-edit" onclick="deleteEditingMedia()"><i class='bx bx-trash'></i> Remove from Playlist</button>
+</div>
+</div>
+
+<!-- PLAYLIST NAME MODAL -->
+<div id="playlistNameModal">
+<div class="playlist-name-card">
+<div class="playlist-name-header"><h2>Playlist name</h2><button onclick="closePlaylistNameModal()"><i class='bx bx-x'></i></button></div>
+<p>Choose a name for your personal music and video collection.</p>
+<label for="playlistNameInput">YOUR PLAYLIST NAME</label>
+<input id="playlistNameInput" maxlength="100" placeholder="Enter playlist name">
+<div class="playlist-name-actions"><button id="cancelPlaylistName" onclick="closePlaylistNameModal()">Cancel</button><button id="savePlaylistName" onclick="savePlaylistName()">Save name</button></div>
+</div>
+</div>
+
+<!-- APP PROMPT -->
+<div id="appPrompt">
+<div class="prompt-card">
+<div class="prompt-icon"><i class='bx bx-mobile-alt'></i></div>
+<h2 id="promptTitle">Open in app?</h2>
+<p id="promptDescription">Would you like to open this link in the installed app or continue using T7 Browser?</p>
+<div class="prompt-buttons">
+<button id="openAppButton" onclick="confirmOpenApp()">Open application</button>
+<button id="continueButton" onclick="continueInBrowser()">Continue in T7 Browser</button>
+<button id="cancelButton" onclick="closeAppPrompt()">Cancel</button>
+</div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div id="t7Toast" role="status" aria-live="polite"><i class='bx bx-check-circle'></i><span id="t7ToastMessage"></span></div>
+
+<nav id="bottomNav">
+<button class="nav-item active" data-page="homePage" onclick="switchPage('homePage',this)"><i class='bx bx-home-alt-2'></i><span>Home</span></button>
+<button class="nav-item" data-page="playlistPage" onclick="switchPage('playlistPage',this)"><i class='bx bx-play-circle'></i><span>Playlist</span></button>
+<button class="nav-item" data-page="filesPage" onclick="switchPage('filesPage',this)"><i class='bx bx-folder'></i><span>Files</span></button>
+<button class="nav-item" data-page="settingsPage" onclick="switchPage('settingsPage',this)"><i class='bx bx-cog'></i><span>Settings</span></button>
+</nav>
+
 <script>
+const home=document.getElementById("homePage");
+const browser=document.getElementById("browser");
+const bottomNav=document.getElementById("bottomNav");
+const searchInput=document.getElementById("searchInput");
+const addressInput=document.getElementById("addressInput");
+const appPrompt=document.getElementById("appPrompt");
+const audioPlayer=document.getElementById("audioPlayer");
+const videoEngine=document.getElementById("videoEngine");
+const mainVideo=document.getElementById("mainVideo");
 
-/* APPLICATION DATA */
+let pendingURL="",pendingPackage="",pendingAppName="";
+let currentURL="",historyList=[],playlist=[],selectedFolder="";
+let currentMediaId=null,editingMediaId=null,selectedCover="";
+let activeMediaElement=null;
+let slideIndex=0;
+let folderData={Downloads:[],Videos:[],Music:[],Pictures:[],Documents:[]};
+let deviceFiles=[];
+let toastTimer=null;
+let heroLoadVersion=0;
+let playlistName="Your sound. Your world.";
 
-const categories = {
+let repeatMode="off";
 
-  instagram: {
-    title: "Instagram",
-    description: "Discover, share photos, videos and connect with people.",
-    icon: "<i class='bx bxl-instagram'></i>",
-    color: "linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)",
-    apps: [
-      ["Instagram", "Photos, stories and reels", "bxl-instagram", "https://www.instagram.com/"],
-      ["Threads", "Conversations and communities", "bx-at", "https://www.threads.net/"]
-    ]
-  },
-
-  google: {
-    title: "Google",
-    description: "Access Google's tools, services and productivity applications.",
-    icon: "<i class='bx bxl-google'></i>",
-    color: "#fff",
-    apps: [
-      ["Google Search", "Search anything on the internet", "bx-search", "https://www.google.com/"],
-      ["Gmail", "Your email inbox", "bx-envelope", "https://mail.google.com/"],
-      ["Google Maps", "Maps, navigation and locations", "bx-map", "https://maps.google.com/"],
-      ["Google Drive", "Cloud storage and files", "bx-cloud", "https://drive.google.com/"],
-      ["Google Translate", "Translate languages", "bx-world", "https://translate.google.com/"],
-      ["Google Photos", "Photos and memories", "bx-images", "https://photos.google.com/"]
-    ]
-  },
-
-  youtube: {
-    title: "YouTube",
-    description: "Watch videos, discover music and manage your channel.",
-    icon: "<i class='bx bxl-youtube'></i>",
-    color: "#ff0033",
-    apps: [
-      ["YouTube", "Videos and entertainment", "bxl-youtube", "https://www.youtube.com/"],
-      ["YouTube Music", "Music and playlists", "bx-music", "https://music.youtube.com/"],
-      ["YouTube Studio", "Manage your channel", "bx-video", "https://studio.youtube.com/"]
-    ]
-  },
-
-  tiktok: {
-    title: "TikTok",
-    description: "Explore short videos, creators and entertainment.",
-    icon: "<i class='bx bxl-tiktok'></i>",
-    color: "#25f4ee",
-    apps: [
-      ["TikTok", "Watch and create short videos", "bxl-tiktok", "https://www.tiktok.com/"],
-      ["TikTok Studio", "Manage and analyze your content", "bx-video", "https://www.tiktok.com/tiktokstudio/"]
-    ]
-  }
-
-};
-
-/* OPEN CATEGORY */
-
-function openCategory(category) {
-
-  const data = categories[category];
-
-  if (!data) return;
-
-  document.getElementById("home").style.display = "none";
-
-  const detail = document.getElementById("detail");
-  detail.style.display = "block";
-
-  document.getElementById("detailTitle").textContent = data.title;
-  document.getElementById("detailDescription").textContent = data.description;
-
-  const icon = document.getElementById("detailIcon");
-  icon.innerHTML = data.icon;
-  icon.style.background = data.color;
-
-  const list = document.getElementById("appList");
-  list.innerHTML = "";
-
-  data.apps.forEach(app => {
-
-    const item = document.createElement("a");
-
-    item.className = "app-link";
-    item.href = app[3];
-
-    // Mantém a navegação dentro da WebView.
-    item.target = "_self";
-
-    item.innerHTML = `
-      <div class="link-icon">
-        <i class='bx ${app[2]}'></i>
-      </div>
-
-      <div class="link-info">
-        <h3>${app[0]}</h3>
-        <p>${app[1]}</p>
-      </div>
-
-      <i class='bx bx-link-external link-arrow'></i>
-    `;
-
-    list.appendChild(item);
-
-  });
-
-  history.pushState({ page: "detail" }, "");
-  window.scrollTo(0, 0);
+/* TOAST */
+function showToast(message,type="success"){
+const toast=document.getElementById("t7Toast");
+const text=document.getElementById("t7ToastMessage");
+const icon=toast.querySelector("i");
+clearTimeout(toastTimer);
+text.textContent=message;
+toast.classList.toggle("error",type==="error");
+icon.className=type==="error"?"bx bx-error-circle":"bx bx-check-circle";
+toast.classList.add("show");
+toastTimer=setTimeout(()=>toast.classList.remove("show"),3500);
 }
 
-/* BACK */
-
-function goBack() {
-
-  if (document.getElementById("detail").style.display === "block") {
-    history.back();
-  }
-
+/* PLAYLIST NAME */
+function loadPlaylistName(){
+try{playlistName=localStorage.getItem("t7_playlist_name")||"Your sound. Your world."}
+catch(e){playlistName="Your sound. Your world."}
+updatePlaylistTitle();
 }
 
-window.addEventListener("popstate", () => {
+function updatePlaylistTitle(){
+const title=document.getElementById("playlistHeroTitle");
+const viewport=document.getElementById("playlistTitleViewport");
+if(!title||!viewport)return;
 
-  document.getElementById("detail").style.display = "none";
-  document.getElementById("home").style.display = "block";
+const newText=playlistName||"Your sound. Your world.";
 
-  window.scrollTo(0, 0);
+if(title.dataset.text===newText){
+requestAnimationFrame(()=>{
+const firstPart=title.querySelector(".playlist-marquee-part");
+if(!firstPart)return;
+const overflowing=firstPart.scrollWidth>viewport.clientWidth+2;
+title.classList.toggle("marquee",overflowing);
+});
+return;
+}
 
+title.dataset.text=newText;
+title.classList.remove("marquee");
+title.innerHTML="";
+
+const first=document.createElement("span");
+first.className="playlist-marquee-part";
+first.textContent=newText;
+
+const second=document.createElement("span");
+second.className="playlist-marquee-part";
+second.textContent=newText;
+second.setAttribute("aria-hidden","true");
+
+title.appendChild(first);
+title.appendChild(second);
+
+requestAnimationFrame(()=>{
+const overflowing=first.scrollWidth>viewport.clientWidth+2;
+title.classList.toggle("marquee",overflowing);
+});
+}
+
+function openPlaylistNameModal(){
+const modal=document.getElementById("playlistNameModal");
+document.getElementById("playlistNameInput").value=playlistName;
+modal.classList.add("show");
+setTimeout(()=>{
+const input=document.getElementById("playlistNameInput");
+input.focus();
+input.select();
+},100);
+}
+
+function closePlaylistNameModal(){
+document.getElementById("playlistNameModal").classList.remove("show");
+}
+
+function savePlaylistName(){
+const input=document.getElementById("playlistNameInput");
+const newName=input.value.trim();
+if(!newName){
+showToast("Enter a playlist name first.","error");
+input.focus();
+return;
+}
+playlistName=newName;
+try{localStorage.setItem("t7_playlist_name",playlistName)}
+catch(e){showToast("Name changed for this session, but could not be saved.","error")}
+updatePlaylistTitle();
+updateMediaSession();
+closePlaylistNameModal();
+showToast("Playlist name updated.");
+}
+
+let lastTitleWidth=window.innerWidth;
+window.addEventListener("resize",()=>{
+if(window.innerWidth!==lastTitleWidth){
+lastTitleWidth=window.innerWidth;
+updatePlaylistTitle();
+}
 });
 
-/* SEARCH */
+/* INDEXEDDB - ARMAZENAMENTO DA CAPA */
+const HERO_DB_NAME="T7BrowserMediaDB";
+const HERO_STORE_NAME="images";
+let heroDBPromise=null;
 
-function searchApps() {
-
-  const query = document
-    .getElementById("searchInput")
-    .value.toLowerCase();
-
-  document.querySelectorAll(".app-card").forEach(card => {
-
-    const name = card.dataset.search.toLowerCase();
-
-    card.classList.toggle(
-      "hidden",
-      !name.includes(query)
-    );
-
-  });
-
+function openHeroDB(){
+if(!("indexedDB" in window))return Promise.reject(new Error("IndexedDB unavailable"));
+if(heroDBPromise)return heroDBPromise;
+heroDBPromise=new Promise((resolve,reject)=>{
+const request=indexedDB.open(HERO_DB_NAME,1);
+request.onupgradeneeded=event=>{
+const db=event.target.result;
+if(!db.objectStoreNames.contains(HERO_STORE_NAME))db.createObjectStore(HERO_STORE_NAME);
+};
+request.onsuccess=()=>resolve(request.result);
+request.onerror=()=>reject(request.error||new Error("Database error"));
+request.onblocked=()=>reject(new Error("Database blocked"));
+});
+return heroDBPromise;
 }
 
-</script>
+function saveHeroToDB(imageData){
+return openHeroDB().then(db=>new Promise((resolve,reject)=>{
+const transaction=db.transaction(HERO_STORE_NAME,"readwrite");
+transaction.objectStore(HERO_STORE_NAME).put(imageData,"playlistHero");
+transaction.oncomplete=()=>resolve(true);
+transaction.onerror=()=>reject(transaction.error||new Error("Save error"));
+transaction.onabort=()=>reject(transaction.error||new Error("Save aborted"));
+}));
+}
 
+function readHeroFromDB(){
+return openHeroDB().then(db=>new Promise((resolve,reject)=>{
+const transaction=db.transaction(HERO_STORE_NAME,"readonly");
+const request=transaction.objectStore(HERO_STORE_NAME).get("playlistHero");
+request.onsuccess=()=>resolve(request.result||"");
+request.onerror=()=>reject(request.error||new Error("Read error"));
+}));
+}
+
+function showHeroImage(imageData){
+if(!imageData)return;
+const img=document.getElementById("playlistHeroImage");
+img.onload=()=>{img.style.display="block"};
+img.onerror=()=>{
+img.style.display="none";
+showToast("This image format could not be displayed.","error");
+};
+img.src=imageData;
+img.style.display="block";
+}
+
+async function loadPlaylistHero(){
+const version=++heroLoadVersion;
+let cover="";
+try{cover=await readHeroFromDB()}
+catch(error){
+try{cover=localStorage.getItem("t7_playlist_hero")||""}catch(e){}
+}
+if(version!==heroLoadVersion)return;
+if(cover)showHeroImage(cover);
+else{
+const img=document.getElementById("playlistHeroImage");
+img.removeAttribute("src");
+img.style.display="none";
+}
+}
+
+async function savePlaylistHeroImage(imageData){
+heroLoadVersion++;
+showHeroImage(imageData);
+try{
+await saveHeroToDB(imageData);
+try{localStorage.removeItem("t7_playlist_hero")}catch(e){}
+showToast("Playlist image saved successfully.");
+return true;
+}catch(error){
+try{
+localStorage.setItem("t7_playlist_hero",imageData);
+showToast("Image saved successfully.");
+return true;
+}catch(storageError){
+showToast("Image displayed, but storage is full. Try a smaller image.","error");
+return false;
+}
+}
+}
+
+/* PAGE NAVIGATION */
+function replayHomeAnimation(){
+home.classList.remove("home-animate");
+void home.offsetWidth;
+home.classList.add("home-animate");
+}
+
+function switchPage(pageId,button){
+document.querySelectorAll(".app-page").forEach(page=>page.classList.remove("active"));
+browser.style.display="none";
+const page=document.getElementById(pageId);
+if(page){void page.offsetWidth;page.classList.add("active")}
+
+document.querySelectorAll(".nav-item").forEach(item=>{
+item.classList.remove("active");
+item.classList.remove("nav-tap");
+});
+
+if(button){
+button.classList.add("active");
+void button.offsetWidth;
+button.classList.add("nav-tap");
+setTimeout(()=>button.classList.remove("nav-tap"),550);
+}
+
+bottomNav.classList.remove("hidden");
+window.scrollTo({top:0,behavior:"smooth"});
+sendToKodular({action:"app_page",page:pageId});
+
+if(pageId==="playlistPage")renderPlaylist();
+if(pageId==="filesPage")renderFiles();
+if(pageId==="homePage")replayHomeAnimation();
+}
+
+/* SLIDER */
+function goSlide(index){
+slideIndex=(index+3)%3;
+document.getElementById("slides").style.transform=`translateX(-${slideIndex*100}%)`;
+document.querySelectorAll(".slider-dots button").forEach((dot,i)=>dot.classList.toggle("active",i===slideIndex));
+}
+setInterval(()=>goSlide(slideIndex+1),4000);
+
+/* URL */
+function normalizeAddress(value){
+value=value.trim();
+if(!value)return "";
+if(/^(https?:\/\/|[a-z0-9-]+\.)[a-z]{2,}/i.test(value)){
+if(!/^https?:\/\//i.test(value))value="https://"+value;
+try{const url=new URL(value);if(!["http:","https:"].includes(url.protocol))return "";return url.href}catch(e){return ""}
+}
+return "https://www.google.com/search?q="+encodeURIComponent(value);
+}
+
+/* APP DETECTION */
+function detectApp(url){
+try{
+const host=new URL(url).hostname.toLowerCase();
+if(host==="instagram.com"||host.endsWith(".instagram.com"))return{name:"Instagram",package:"com.instagram.android"};
+if(host==="youtube.com"||host.endsWith(".youtube.com")||host==="youtu.be")return{name:"YouTube",package:"com.google.android.youtube"};
+if(host==="tiktok.com"||host.endsWith(".tiktok.com"))return{name:"TikTok",package:"com.zhiliaoapp.musically"};
+if(host==="google.com"||host.endsWith(".google.com"))return{name:"Google",package:"com.google.android.googlequicksearchbox"};
+}catch(e){}
+return null;
+}
+
+/* KODULAR BRIDGE */
+function sendToKodular(data){
+const message=JSON.stringify(data);
+if(window.AppInventor&&typeof window.AppInventor.setWebViewString==="function"){
+window.AppInventor.setWebViewString(message);
+return true;
+}
+return false;
+}
+
+/* APP PROMPT */
+function showAppPrompt(url,app){
+pendingURL=url;pendingPackage=app.package;pendingAppName=app.name;
+document.getElementById("promptTitle").textContent="Open "+app.name+"?";
+document.getElementById("promptDescription").textContent="Would you like to open this link in the "+app.name+" application or continue using T7 Browser?";
+document.getElementById("openAppButton").textContent="Open "+app.name;
+appPrompt.classList.add("show");
+}
+function closeAppPrompt(){appPrompt.classList.remove("show");pendingURL="";pendingPackage="";pendingAppName=""}
+function continueInBrowser(){const url=pendingURL;closeAppPrompt();if(url)openInT7(url)}
+function confirmOpenApp(){
+const url=pendingURL,packageName=pendingPackage,appName=pendingAppName;
+closeAppPrompt();if(!url)return;
+const handled=sendToKodular({action:"open_app",url,package:packageName,app:appName});
+if(!handled){
+try{
+const parsed=new URL(url);
+const intentURL="intent://"+parsed.host+parsed.pathname+parsed.search+parsed.hash+"#Intent;scheme=https;package="+packageName+";S.browser_fallback_url="+encodeURIComponent(url)+";end";
+window.location.href=intentURL;
+}catch(e){openInT7(url)}
+}
+}
+
+/* HISTORY */
+function saveHistory(url){
+historyList=historyList.filter(item=>item!==url);
+historyList.unshift(url);
+historyList=historyList.slice(0,20);
+try{localStorage.setItem("t7_history",JSON.stringify(historyList))}catch(e){}
+renderHistory();
+}
+function loadHistory(){
+try{historyList=JSON.parse(localStorage.getItem("t7_history")||"[]")}catch(e){historyList=[]}
+renderHistory();
+}
+function renderHistory(){
+const html=historyList.map(url=>{
+let host=url;try{host=new URL(url).hostname}catch(e){}
+return `<div class="history-item" onclick="openWebsite(${JSON.stringify(url)})"><i class='bx bx-globe'></i><span>${escapeHTML(host)}</span></div>`;
+}).join("");
+const empty="<p style='color:#777;font-size:10px'>No recent websites.</p>";
+document.getElementById("historyList").innerHTML=html||empty;
+document.getElementById("browserHistory").innerHTML=html||empty;
+}
+function clearHistory(){historyList=[];try{localStorage.removeItem("t7_history")}catch(e){}renderHistory()}
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+}
+
+/* OPEN WEBSITE */
+function openWebsite(value){
+const url=normalizeAddress(value);
+if(!url){showToast("Invalid address.","error");return}
+const app=detectApp(url);
+if(app){showAppPrompt(url,app);return}
+openInT7(url);
+}
+function openInT7(url){
+currentURL=url;
+addressInput.value=url;
+document.querySelectorAll(".app-page").forEach(page=>page.classList.remove("active"));
+browser.style.display="block";
+bottomNav.classList.add("hidden");
+saveHistory(url);
+detectDirectVideo(url);
+window.scrollTo({top:0,behavior:"smooth"});
+sendToKodular({action:"open",url});
+if(!(window.AppInventor&&typeof window.AppInventor.setWebViewString==="function"))window.location.href=url;
+}
+
+/* SEARCH */
+document.getElementById("homeSearch").addEventListener("submit",e=>{e.preventDefault();openWebsite(searchInput.value)});
+document.getElementById("addressForm").addEventListener("submit",e=>{e.preventDefault();openWebsite(addressInput.value)});
+function loadAddress(){openWebsite(addressInput.value)}
+
+/* HOME */
+function goHome(){
+browser.style.display="none";
+document.querySelectorAll(".app-page").forEach(page=>page.classList.remove("active"));
+home.classList.add("active");
+document.querySelectorAll(".nav-item").forEach(item=>{
+item.classList.toggle("active",item.dataset.page==="homePage");
+item.classList.remove("nav-tap");
+});
+const homeButton=document.querySelector('.nav-item[data-page="homePage"]');
+if(homeButton){
+void homeButton.offsetWidth;
+homeButton.classList.add("nav-tap");
+setTimeout(()=>homeButton.classList.remove("nav-tap"),550);
+}
+bottomNav.classList.remove("hidden");
+searchInput.value="";
+window.scrollTo({top:0,behavior:"smooth"});
+replayHomeAnimation();
+sendToKodular({action:"home"});
+}
+
+/* BROWSER CONTROLS */
+function goBack(){sendToKodular({action:"back"})}
+function goForward(){sendToKodular({action:"forward"})}
+function reloadPage(){sendToKodular({action:"reload"})}
+
+/* MEDIA STORAGE */
+function loadPlaylist(){
+try{playlist=JSON.parse(localStorage.getItem("t7_playlist")||"[]")}catch(e){playlist=[]}
+}
+function savePlaylist(){
+try{localStorage.setItem("t7_playlist",JSON.stringify(playlist));return true}
+catch(e){console.warn("Playlist could not be saved",e);showToast("Could not save the media list. Storage may be full.","error");return false}
+}
+function makeId(){return "t7_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)}
+function getMediaKind(file){
+const type=(file.type||"").toLowerCase();
+const name=(file.name||"").toLowerCase();
+if(type.startsWith("audio/")||/\.(mp3|m4a|aac|ogg|wav|flac|opus)$/i.test(name))return "audio";
+if(type.startsWith("video/")||/\.(mp4|webm|ogv|mov|m4v|mkv)$/i.test(name))return "video";
+return null;
+}
+function formatDate(date){
+try{return new Date(date||Date.now()).toLocaleDateString("pt-BR")}catch(e){return "Date unavailable"}
+}
+function addMediaObject(data){
+if(!data)return;
+const item={
+id:data.id||makeId(),
+name:data.name||"Untitled media",
+kind:data.kind||getMediaKind({name:data.name,type:data.mime})||"video",
+mime:data.mime||"",
+uri:data.uri||data.url||"",
+url:data.url||data.uri||"",
+date:data.date||formatDate(data.addedAt||Date.now()),
+addedAt:data.addedAt||new Date().toISOString(),
+size:data.size||0,
+cover:data.cover||"",
+duration:Number(data.duration)||0,
+folder:data.folder||""
+};
+const existing=playlist.findIndex(x=>x.id===item.id||(item.uri&&x.uri===item.uri));
+if(existing>=0)playlist[existing]={...playlist[existing],...item};
+else playlist.unshift(item);
+savePlaylist();
+renderPlaylist();
+return item;
+}
+
+/* FILE PICKER */
+function requestMediaPicker(){
+const sent=sendToKodular({action:"pick_media",accept:"audio/*,video/*",multiple:true});
+if(!sent)document.getElementById("fileInput").click();
+}
+document.getElementById("fileInput").addEventListener("change",function(e){
+Array.from(e.target.files||[]).forEach(file=>{
+const kind=getMediaKind(file);
+if(!kind)return;
+const url=URL.createObjectURL(file);
+const item=addMediaObject({
+id:makeId(),name:file.name,kind,mime:file.type,
+uri:url,url,size:file.size,
+date:formatDate(file.lastModified||Date.now()),
+folder:kind==="audio"?"Music":"Videos",temporary:true
+});
+if(item)deviceFiles.push({id:item.id,name:item.name,kind:item.kind,uri:item.uri,folder:item.folder});
+});
+this.value="";
+});
+
+/* PLAYLIST COVER */
+document.getElementById("playlistCoverInput").addEventListener("change",function(e){
+const file=e.target.files&&e.target.files[0];
+if(!file)return;
+if(file.type&&!file.type.startsWith("image/")){
+showToast("Please select an image file.","error");
+this.value="";
+return;
+}
+const reader=new FileReader();
+reader.onload=async()=>{
+const imageData=reader.result;
+if(typeof imageData!=="string"||!imageData.startsWith("data:image/")){
+showToast("Could not read this image.","error");
+return;
+}
+await savePlaylistHeroImage(imageData);
+};
+reader.onerror=()=>showToast("Could not read this image.","error");
+reader.readAsDataURL(file);
+this.value="";
+});
+
+/* DURAÇÃO DO CARD */
+function formatCardDuration(seconds){
+seconds=Number(seconds);
+if(!Number.isFinite(seconds)||seconds<=0)return "--:--";
+const minutes=Math.floor(seconds/60);
+const remainingSeconds=Math.floor(seconds%60);
+return String(minutes).padStart(2,"0")+":"+String(remainingSeconds).padStart(2,"0");
+}
+
+/* INDICADOR ANIMADO */
+function createPlayingIndicator(){
+return `<div class="playing-equalizer" aria-label="Currently playing">
+<span></span><span></span><span></span><span></span><span></span>
+</div>`;
+}
+
+/* PLAYLIST RENDER */
+function renderPlaylist(){
+const container=document.getElementById("playlistList");
+document.getElementById("playlistCount").textContent=playlist.length+" ITEMS";
+document.getElementById("heroPlaylistSubtitle").textContent=playlist.length+" media items in your collection";
+loadPlaylistHero();
+updatePlaylistTitle();
+
+if(!playlist.length){
+container.innerHTML=`<div class="empty-state"><i class='bx bx-library'></i><h3>Your library is empty</h3><p>Add music or videos from Files to see them here.</p></div>`;
+return;
+}
+
+container.innerHTML=playlist.map(item=>{
+const id=escapeHTML(item.id);
+const playing=String(item.id)===String(currentMediaId);
+const icon=item.kind==="audio"?"bx-music":"bx-movie-play";
+const cover=item.cover?`<img src="${escapeHTML(item.cover)}" alt="">`:`<i class='bx ${icon}'></i>`;
+const duration=formatCardDuration(item.duration);
+
+return `
+<article class="media-card ${playing?"playing":""}" onclick="playMedia('${id}')">
+<div class="media-cover">
+${cover}
+${playing?createPlayingIndicator():""}
+</div>
+<div class="media-card-info">
+<h3 title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</h3>
+<p><i class='bx bx-time-five'></i> ${duration}</p>
+<span class="media-type">
+<i class='bx ${item.kind==="audio"?"bx-headphone":"bx-video"}'></i>
+${item.kind==="audio"?"AUDIO":"VIDEO"}
+${playing?" · NOW PLAYING":""}
+</span>
+</div>
+<button class="media-menu" onclick="event.stopPropagation();openEditModal('${id}')" aria-label="Edit media"><i class='bx bx-dots-vertical-rounded'></i></button>
+</article>`;
+}).join("");
+}
+
+/* MEDIA SESSION - IPHONE LOCK SCREEN */
+function updateMediaSession(){
+if(!("mediaSession" in navigator))return;
+const item=getMedia(currentMediaId);
+if(!item)return;
+
+try{
+const artwork=[];
+if(item.cover){
+let imageType="image/jpeg";
+const match=item.cover.match(/^data:(image\/[^;]+)|^https?:/i);
+if(match&&match[1])imageType=match[1];
+artwork.push({
+src:item.cover,
+sizes:"512x512",
+type:imageType
+});
+}
+
+if("MediaMetadata" in window){
+navigator.mediaSession.metadata=new MediaMetadata({
+title:item.name||"T7 Media",
+artist:item.artist||"T7 Browser",
+album:playlistName||"T7 Media Collection",
+artwork:artwork
+});
+}
+
+const actions={
+play:()=>resumeCurrentMedia(),
+pause:()=>pauseCurrentMedia(),
+previoustrack:()=>playPreviousMedia(),
+nexttrack:()=>playNextMedia(),
+seekbackward:(details)=>seekMedia(-(details.seekOffset||10)),
+seekforward:(details)=>seekMedia(details.seekOffset||10),
+seekto:(details)=>{
+if(activeMediaElement&&Number.isFinite(activeMediaElement.duration)&&Number.isFinite(details.seekTime)){
+activeMediaElement.currentTime=details.seekTime;
+updateTimeline(activeMediaElement);
+}
+}
+};
+
+Object.keys(actions).forEach(action=>{
+try{navigator.mediaSession.setActionHandler(action,actions[action])}
+catch(error){}
+});
+
+}catch(error){
+console.log("Media Session unavailable:",error);
+}
+}
+
+function setMediaSessionPlaybackState(state){
+if(!("mediaSession" in navigator))return;
+try{navigator.mediaSession.playbackState=state}catch(e){}
+}
+
+function updateMediaSessionPosition(){
+if(!("mediaSession" in navigator)||!activeMediaElement)return;
+const duration=activeMediaElement.duration;
+const position=activeMediaElement.currentTime||0;
+if(!Number.isFinite(duration)||duration<=0)return;
+try{
+navigator.mediaSession.setPositionState({
+duration:duration,
+playbackRate:activeMediaElement.playbackRate||1,
+position:Math.min(position,duration)
+});
+}catch(e){}
+}
+
+/* PLAY MEDIA */
+function getMedia(id){return playlist.find(item=>String(item.id)===String(id))}
+
+function playMedia(id){
+const item=getMedia(id);if(!item)return;
+currentMediaId=item.id;
+
+const mini=document.getElementById("miniPlayer");
+mini.classList.remove("show");
+void mini.offsetWidth;
+mini.classList.add("show");
+
+document.getElementById("playerTitle").textContent=item.name;
+document.getElementById("playerSubtitle").textContent=item.kind==="audio"?"Now playing • Audio":"Now playing • Video";
+document.getElementById("playerCover").innerHTML=item.cover?`<img src="${escapeHTML(item.cover)}">`:`<i class='bx ${item.kind==="audio"?"bx-music":"bx-movie-play"}'></i>`;
+document.getElementById("nativePlayerStatus").style.display="block";
+document.getElementById("nativePlayerStatus").textContent="T7 media player";
+
+const mediaURL=item.uri||item.url;
+const nativeHandled=sendToKodular({action:"play_media",id:item.id,kind:item.kind,name:item.name,uri:mediaURL||"",mime:item.mime||"",cover:item.cover||"",date:item.date||"",background:true});
+
+updateMediaSession();
+updateRepeatButton();
+renderPlaylist();
+
+if(!mediaURL){
+activeMediaElement=null;
+setPlayIcon(true);
+setMediaSessionPlaybackState("playing");
+return;
+}
+
+try{
+const element=item.kind==="audio"?audioPlayer:videoEngine;
+if(activeMediaElement&&activeMediaElement!==element)activeMediaElement.pause();
+
+if(element.src!==mediaURL)element.src=mediaURL;
+activeMediaElement=element;
+
+const result=element.play();
+if(result&&result.catch){
+result.catch(()=>{
+document.getElementById("nativePlayerStatus").textContent=nativeHandled?"Playback managed by T7 app":"Could not play this file in the browser";
+setPlayIcon(false);
+setMediaSessionPlaybackState("paused");
+});
+}
+}catch(e){
+document.getElementById("nativePlayerStatus").textContent="Playback managed by T7 app";
+}
+
+setPlayIcon(true);
+setMediaSessionPlaybackState("playing");
+}
+
+/* PLAY / PAUSE */
+function setPlayIcon(playing){
+document.getElementById("playPauseButton").innerHTML=playing?`<i class='bx bx-pause'></i>`:`<i class='bx bx-play'></i>`;
+}
+
+function resumeCurrentMedia(){
+if(!currentMediaId)return;
+const item=getMedia(currentMediaId);
+if(activeMediaElement){
+activeMediaElement.play().then(()=>{
+setPlayIcon(true);
+setMediaSessionPlaybackState("playing");
+renderPlaylist();
+}).catch(()=>{});
+}
+if(item)sendToKodular({action:"media_control",control:"play",id:item.id});
+}
+
+function pauseCurrentMedia(){
+if(!currentMediaId)return;
+const item=getMedia(currentMediaId);
+if(activeMediaElement)activeMediaElement.pause();
+if(item)sendToKodular({action:"media_control",control:"pause",id:item.id});
+setPlayIcon(false);
+setMediaSessionPlaybackState("paused");
+renderPlaylist();
+}
+
+function togglePlayback(){
+if(!currentMediaId)return;
+const item=getMedia(currentMediaId);
+if(!item)return;
+
+if(activeMediaElement){
+if(activeMediaElement.paused){
+resumeCurrentMedia();
+}else{
+pauseCurrentMedia();
+}
+}else{
+sendToKodular({action:"media_control",control:"play",id:item.id});
+}
+}
+
+function stopPlayback(){
+if(activeMediaElement){
+activeMediaElement.pause();
+activeMediaElement.removeAttribute("src");
+activeMediaElement.load();
+}
+sendToKodular({action:"media_control",control:"stop",id:currentMediaId});
+activeMediaElement=null;
+currentMediaId=null;
+
+document.getElementById("miniPlayer").classList.remove("show");
+document.getElementById("progressRange").value=0;
+document.getElementById("currentTime").textContent="0:00";
+document.getElementById("totalTime").textContent="0:00";
+
+setPlayIcon(false);
+setMediaSessionPlaybackState("none");
+
+if("mediaSession" in navigator){
+try{navigator.mediaSession.metadata=null}catch(e){}
+}
+
+renderPlaylist();
+}
+
+/* NEXT / PREVIOUS */
+function playNextMedia(){
+if(!playlist.length)return;
+let index=playlist.findIndex(item=>String(item.id)===String(currentMediaId));
+
+if(index<0){
+playMedia(playlist[0].id);
+return;
+}
+
+if(index<playlist.length-1){
+playMedia(playlist[index+1].id);
+return;
+}
+
+if(repeatMode==="all"){
+playMedia(playlist[0].id);
+return;
+}
+
+showToast("You reached the end of the playlist.");
+}
+
+function playPreviousMedia(){
+if(!playlist.length)return;
+if(activeMediaElement&&activeMediaElement.currentTime>3){
+activeMediaElement.currentTime=0;
+updateTimeline(activeMediaElement);
+return;
+}
+
+let index=playlist.findIndex(item=>String(item.id)===String(currentMediaId));
+
+if(index>0){
+playMedia(playlist[index-1].id);
+return;
+}
+
+if(repeatMode==="all"){
+playMedia(playlist[playlist.length-1].id);
+return;
+}
+
+if(playlist.length)playMedia(playlist[0].id);
+}
+
+function seekMedia(offset){
+if(!activeMediaElement||!Number.isFinite(activeMediaElement.duration))return;
+activeMediaElement.currentTime=Math.max(0,Math.min(activeMediaElement.duration,activeMediaElement.currentTime+offset));
+updateTimeline(activeMediaElement);
+}
+
+/* REPEAT */
+function cycleRepeatMode(){
+if(repeatMode==="off")repeatMode="all";
+else if(repeatMode==="all")repeatMode="one";
+else repeatMode="off";
+
+updateRepeatButton();
+
+const labels={
+off:"Repeat disabled",
+all:"Repeat playlist enabled",
+one:"Repeat current track enabled"
+};
+showToast(labels[repeatMode]);
+sendToKodular({action:"media_repeat",mode:repeatMode});
+}
+
+function updateRepeatButton(){
+const button=document.getElementById("repeatButton");
+if(!button)return;
+
+const icon=button.querySelector("i");
+button.classList.toggle("active",repeatMode!=="off");
+
+if(repeatMode==="one"){
+icon.className="bx bx-repeat-1";
+button.title="Repeat current track";
+button.setAttribute("aria-label","Repeat current track");
+}else if(repeatMode==="all"){
+icon.className="bx bx-repeat";
+button.title="Repeat playlist";
+button.setAttribute("aria-label","Repeat playlist");
+}else{
+icon.className="bx bx-repeat";
+button.title="Repeat off";
+button.setAttribute("aria-label","Repeat off");
+}
+}
+
+/* PLAYER TIMELINE */
+function formatTime(seconds){
+if(!Number.isFinite(seconds))return "0:00";
+const m=Math.floor(seconds/60);
+const s=Math.floor(seconds%60);
+return m+":"+String(s).padStart(2,"0");
+}
+
+function updateTimeline(element){
+if(!element)return;
+const duration=element.duration||0;
+const current=element.currentTime||0;
+document.getElementById("currentTime").textContent=formatTime(current);
+document.getElementById("totalTime").textContent=formatTime(duration);
+document.getElementById("progressRange").value=duration?(current/duration)*100:0;
+updateMediaSessionPosition();
+
+/* ATUALIZA A DURAÇÃO DO ITEM NA PLAYLIST */
+if(duration>0&&Number.isFinite(duration)&&currentMediaId){
+const item=getMedia(currentMediaId);
+if(item&&Math.abs((Number(item.duration)||0)-duration)>1){
+item.duration=duration;
+savePlaylist();
+renderPlaylist();
+}
+}
+}
+
+[audioPlayer,videoEngine].forEach(element=>{
+element.addEventListener("timeupdate",()=>{
+if(element===activeMediaElement)updateTimeline(element);
+});
+
+element.addEventListener("loadedmetadata",()=>{
+if(element===activeMediaElement){
+updateTimeline(element);
+const item=getMedia(currentMediaId);
+if(item&&Number.isFinite(element.duration)&&element.duration>0){
+item.duration=element.duration;
+savePlaylist();
+renderPlaylist();
+}
+}
+});
+
+element.addEventListener("durationchange",()=>{
+if(element===activeMediaElement&&Number.isFinite(element.duration)&&element.duration>0){
+const item=getMedia(currentMediaId);
+if(item){
+item.duration=element.duration;
+savePlaylist();
+renderPlaylist();
+}
+}
+});
+
+element.addEventListener("play",()=>{
+if(element===activeMediaElement){
+setPlayIcon(true);
+setMediaSessionPlaybackState("playing");
+renderPlaylist();
+}
+});
+
+element.addEventListener("pause",()=>{
+if(element===activeMediaElement){
+setPlayIcon(false);
+setMediaSessionPlaybackState("paused");
+renderPlaylist();
+}
+});
+
+element.addEventListener("ended",()=>{
+if(element!==activeMediaElement)return;
+
+setPlayIcon(false);
+
+if(repeatMode==="one"){
+element.currentTime=0;
+element.play().then(()=>{
+setPlayIcon(true);
+setMediaSessionPlaybackState("playing");
+}).catch(()=>{
+setMediaSessionPlaybackState("paused");
+});
+return;
+}
+
+if(repeatMode==="all"){
+playNextMedia();
+return;
+}
+
+const index=playlist.findIndex(item=>String(item.id)===String(currentMediaId));
+
+if(index>=0&&index<playlist.length-1){
+playNextMedia();
+}else{
+setMediaSessionPlaybackState("paused");
+showToast("Playback finished.");
+renderPlaylist();
+}
+});
+});
+
+document.getElementById("progressRange").addEventListener("input",function(){
+if(activeMediaElement&&Number.isFinite(activeMediaElement.duration)){
+activeMediaElement.currentTime=(Number(this.value)/100)*activeMediaElement.duration;
+updateTimeline(activeMediaElement);
+}
+sendToKodular({action:"media_control",control:"seek",percent:Number(this.value),id:currentMediaId});
+});
+
+/* VIDEO EXPANDED VIEW */
+function expandVideoPlayer(){
+const item=getMedia(currentMediaId);
+if(!item)return;
+if(item.kind!=="video"){
+sendToKodular({action:"open_player",id:item.id,kind:item.kind});
+return;
+}
+document.getElementById("videoViewTitle").textContent=item.name;
+document.getElementById("videoPlayerView").classList.add("show");
+
+if(activeMediaElement===videoEngine&&videoEngine.src){
+mainVideo.src=videoEngine.src;
+mainVideo.currentTime=videoEngine.currentTime||0;
+mainVideo.play().catch(()=>{});
+}else if(item.uri){
+mainVideo.src=item.uri;
+mainVideo.play().catch(()=>{});
+}
+}
+
+function closeVideoView(){
+if(activeMediaElement===videoEngine&&mainVideo.src){
+videoEngine.currentTime=mainVideo.currentTime||videoEngine.currentTime;
+mainVideo.pause();
+}
+document.getElementById("videoPlayerView").classList.remove("show");
+mainVideo.pause();
+mainVideo.removeAttribute("src");
+}
+
+/* EDIT MEDIA CARD */
+function openEditModal(id){
+const item=getMedia(id);if(!item)return;
+editingMediaId=item.id;
+selectedCover=item.cover||"";
+document.getElementById("editName").value=item.name||"";
+document.getElementById("editCover").innerHTML=selectedCover?`<img src="${escapeHTML(selectedCover)}">`:`<i class='bx ${item.kind==="audio"?"bx-music":"bx-movie-play"}'></i>`;
+document.getElementById("editModal").classList.add("show");
+}
+
+function closeEditModal(){
+document.getElementById("editModal").classList.remove("show");
+editingMediaId=null;
+selectedCover="";
+document.getElementById("coverInput").value="";
+}
+
+document.getElementById("coverInput").addEventListener("change",function(e){
+const file=e.target.files&&e.target.files[0];
+if(!file)return;
+if(!file.type.startsWith("image/")){showToast("Please select an image.","error");this.value="";return}
+
+const reader=new FileReader();
+reader.onload=()=>{
+if(file.type==="image/gif"){
+selectedCover=reader.result;
+document.getElementById("editCover").innerHTML=`<img src="${selectedCover}">`;
+return;
+}
+
+const img=new Image();
+img.onload=()=>{
+const canvas=document.createElement("canvas");
+const max=500;
+const scale=Math.min(1,max/Math.max(img.width,img.height));
+canvas.width=Math.round(img.width*scale);
+canvas.height=Math.round(img.height*scale);
+const ctx=canvas.getContext("2d");
+ctx.drawImage(img,0,0,canvas.width,canvas.height);
+selectedCover=canvas.toDataURL("image/jpeg",.78);
+document.getElementById("editCover").innerHTML=`<img src="${selectedCover}">`;
+};
+
+img.onerror=()=>{
+selectedCover=reader.result;
+document.getElementById("editCover").innerHTML=`<img src="${selectedCover}">`;
+};
+img.src=reader.result;
+};
+
+reader.onerror=()=>showToast("Could not read this image.","error");
+reader.readAsDataURL(file);
+this.value="";
+});
+
+function saveMediaEdit(){
+const item=getMedia(editingMediaId);if(!item)return;
+const newName=document.getElementById("editName").value.trim();
+if(newName)item.name=newName;
+if(selectedCover)item.cover=selectedCover;
+
+savePlaylist();
+
+if(currentMediaId===item.id){
+document.getElementById("playerTitle").textContent=item.name;
+document.getElementById("playerCover").innerHTML=item.cover?`<img src="${escapeHTML(item.cover)}">`:`<i class='bx ${item.kind==="audio"?"bx-music":"bx-movie-play"}'></i>`;
+updateMediaSession();
+}
+
+sendToKodular({action:"update_media_metadata",id:item.id,name:item.name,cover:item.cover||""});
+closeEditModal();
+renderPlaylist();
+showToast("Media updated.");
+}
+
+function deleteEditingMedia(){
+const id=editingMediaId;
+if(!id)return;
+if(!confirm("Remove this item from your Playlist?"))return;
+if(currentMediaId===id)stopPlayback();
+playlist=playlist.filter(item=>item.id!==id);
+savePlaylist();
+closeEditModal();
+renderPlaylist();
+}
+
+/* VIDEO DETECTION */
+function detectDirectVideo(url){
+const panel=document.getElementById("downloadPanel");
+const browserPanel=document.getElementById("browserDownloadPanel");
+let isVideo=false;
+try{isVideo=/\.(mp4|webm|ogv|mov|m4v)$/i.test(new URL(url).pathname)}catch(e){}
+panel.classList.toggle("show",isVideo);
+browserPanel.classList.toggle("show",isVideo);
+
+if(isVideo){
+let filename="video";
+try{filename=new URL(url).pathname.split("/").pop()||"video"}catch(e){}
+document.getElementById("videoURL").textContent=filename;
+document.getElementById("browserVideoURL").textContent=filename;
+document.getElementById("downloadLink").href=url;
+document.getElementById("browserDownloadLink").href=url;
+}
+}
+
+/* DOWNLOAD */
+document.getElementById("downloadLink").addEventListener("click",function(){sendToKodular({action:"download",url:this.href})});
+document.getElementById("browserDownloadLink").addEventListener("click",function(){sendToKodular({action:"download",url:this.href})});
+
+/* FILE MANAGER */
+function openFolder(name){
+selectedFolder=name;
+document.getElementById("folderGrid").style.display="none";
+document.querySelector(".storage-card").style.display="none";
+document.getElementById("folderContents").style.display="block";
+document.getElementById("folderTitle").textContent=name;
+sendToKodular({action:"list_folder",folder:name});
+renderFolderFiles();
+}
+
+function closeFolder(){
+selectedFolder="";
+document.getElementById("folderGrid").style.display="grid";
+document.querySelector(".storage-card").style.display="block";
+document.getElementById("folderContents").style.display="none";
+}
+
+function renderFolderFiles(){
+const list=document.getElementById("folderFileList");
+const files=folderData[selectedFolder]||[];
+
+if(!files.length){
+list.innerHTML=`<div class="empty-state"><i class='bx bx-folder-open'></i><h3>This folder is empty</h3><p>Files from this folder will appear here when Android storage integration is connected.</p></div>`;
+return;
+}
+
+list.innerHTML=files.map(file=>{
+const kind=file.kind||getMediaKind({name:file.name,type:file.mime});
+const canAdd=kind==="audio"||kind==="video";
+return `<div class="folder-file">
+<i class='bx ${kind==="audio"?"bx-music":kind==="video"?"bx-video":"bx-file"}'></i>
+<div><h4>${escapeHTML(file.name)}</h4><p>${escapeHTML(file.date||"File")}</p></div>
+${canAdd?`<button onclick="addNativeFileToPlaylist('${escapeHTML(file.id||"")}','${escapeHTML(selectedFolder)}')">Add</button>`:""}
+</div>`;
+}).join("");
+}
+
+function addNativeFileToPlaylist(id,folder){
+const files=folderData[folder]||[];
+const file=files.find(f=>String(f.id)===String(id));
+if(!file)return;
+addMediaObject({...file,folder,kind:file.kind||getMediaKind({name:file.name,type:file.mime})});
+}
+
+/* FILES PAGE REFRESH */
+function renderFiles(){if(selectedFolder)renderFolderFiles()}
+
+/* KODULAR CALLBACKS */
+window.T7={
+receiveNativeFiles:function(files){
+if(!Array.isArray(files))return;
+files.forEach(file=>{
+const kind=file.kind||getMediaKind({name:file.name,type:file.mime});
+if(kind)addMediaObject({...file,kind});
+});
+},
+
+addNativeMedia:function(item){
+if(!item)return;
+const kind=item.kind||getMediaKind({name:item.name,type:item.mime});
+if(kind)addMediaObject({...item,kind});
+},
+
+receiveFolder:function(data){
+if(!data||!Array.isArray(data.files))return;
+folderData[data.folder||selectedFolder]=data.files;
+if(selectedFolder===(data.folder||selectedFolder))renderFolderFiles();
+},
+
+setDeviceFolders:function(data){
+if(!data||typeof data!=="object")return;
+Object.keys(data).forEach(name=>{if(Array.isArray(data[name]))folderData[name]=data[name]});
+if(selectedFolder)renderFolderFiles();
+},
+
+mediaState:function(data){
+if(!data)return;
+if(data.state==="playing"){
+setPlayIcon(true);
+setMediaSessionPlaybackState("playing");
+}
+if(data.state==="paused"){
+setPlayIcon(false);
+setMediaSessionPlaybackState("paused");
+}
+if(data.state==="stopped"){
+setPlayIcon(false);
+setMediaSessionPlaybackState("none");
+}
+if(typeof data.currentTime==="number")document.getElementById("currentTime").textContent=formatTime(data.currentTime);
+if(typeof data.duration==="number"){
+document.getElementById("totalTime").textContent=formatTime(data.duration);
+if(data.duration>0)document.getElementById("progressRange").value=(data.currentTime/data.duration)*100;
+
+/* DURAÇÃO RECEBIDA DO KODULAR */
+const item=getMedia(currentMediaId);
+if(item&&data.duration>0){
+item.duration=data.duration;
+savePlaylist();
+renderPlaylist();
+}
+}
+if(data.state==="playing"||data.state==="paused")renderPlaylist();
+},
+
+nativePlaybackError:function(message){
+document.getElementById("nativePlayerStatus").textContent=message||"Playback error";
+}
+};
+
+/* MODAL CLOSE */
+appPrompt.addEventListener("click",e=>{if(e.target===appPrompt)closeAppPrompt()});
+document.getElementById("editModal").addEventListener("click",e=>{if(e.target.id==="editModal")closeEditModal()});
+document.getElementById("playlistNameModal").addEventListener("click",e=>{if(e.target.id==="playlistNameModal")closePlaylistNameModal()});
+
+/* ENTER SALVA O NOME */
+document.getElementById("playlistNameInput").addEventListener("keydown",e=>{
+if(e.key==="Enter"){e.preventDefault();savePlaylistName()}
+});
+
+/* INITIAL */
+loadHistory();
+loadPlaylist();
+loadPlaylistName();
+loadPlaylistHero();
+renderPlaylist();
+renderFiles();
+updateRepeatButton();
+</script>
 </body>
 </html>
